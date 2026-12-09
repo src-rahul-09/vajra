@@ -1,7 +1,8 @@
 {
   "expo": {
-    "name": "Shadow System 100",
+    "name": "Vajra",
     "slug": "shadow-system-100",
+    "icon": "./assets/icon.png",
     "version": "2.1.0",
     "orientation": "portrait",
     "userInterfaceStyle": "dark",
@@ -31,6 +32,7 @@
       "eas": {
         "projectId": "1fb67191-9786-475d-89a0-5bc3f53357eb"
       }
-    }
+    },
+    "owner": "swastik-studio"
   }
 }
