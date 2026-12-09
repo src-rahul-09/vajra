@@ -1,0 +1,36 @@
+{
+  "expo": {
+    "name": "Shadow System 100",
+    "slug": "shadow-system-100",
+    "version": "2.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "android": {
+      "package": "com.shadow.system100",
+      "versionCode": 3
+    },
+    "ios": {
+      "supportsTablet": true
+    },
+    "plugins": [
+      "expo-notifications",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash.png",
+          "imageWidth": 200,
+          "resizeMode": "contain",
+          "backgroundColor": "#000014"
+        }
+      ]
+    ],
+    "web": {
+      "bundler": "metro"
+    },
+    "extra": {
+      "eas": {
+        "projectId": "1fb67191-9786-475d-89a0-5bc3f53357eb"
+      }
+    }
+  }
+}
