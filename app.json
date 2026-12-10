@@ -23,7 +23,8 @@
           "resizeMode": "contain",
           "backgroundColor": "#000014"
         }
-      ]
+      ],
+      "expo-font"
     ],
     "web": {
       "bundler": "metro"
