@@ -77,6 +77,7 @@ export default function NotesScreen() {
           value={title}
           onChangeText={setTitle}
           placeholder="Note title"
+          accessibilityLabel="Note title"
           placeholderTextColor={C.muted}
           maxLength={90}
           style={s.input}
@@ -85,6 +86,7 @@ export default function NotesScreen() {
           value={content}
           onChangeText={setContent}
           placeholder="Write something worth remembering..."
+          accessibilityLabel="Note content"
           placeholderTextColor={C.muted}
           multiline
           textAlignVertical="top"
@@ -109,6 +111,7 @@ export default function NotesScreen() {
           value={query}
           onChangeText={setQuery}
           placeholder="Search titles and note contents..."
+          accessibilityLabel="Search notes"
           placeholderTextColor={C.muted}
           style={s.input}
         />
