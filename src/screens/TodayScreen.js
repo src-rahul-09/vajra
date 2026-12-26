@@ -47,7 +47,7 @@ export default function TodayScreen({ navigation }) {
     <Screen
       title="DAILY QUESTS"
       tag={`PLAYER: ${(data.playerName || "UNNAMED").toUpperCase()}`}
-      right={<Row style={{ alignItems: "center", gap: 8 }}><Button small label="TASKS" onPress={() => navigation.navigate("Tasks")} /><RankBadge rank={rank} /></Row>}
+      right={<Row style={{ alignItems: "center", gap: 8 }}><Button small label="NOTES" onPress={() => navigation.navigate("Notes")} /><Button small label="TASKS" onPress={() => navigation.navigate("Tasks")} /><RankBadge rank={rank} /></Row>}
     >
       <Panel title={`ASCENT DAY ${day}`}>
         <Text style={s.hero}>Become stronger.{"\n"}One day at a time.</Text>
