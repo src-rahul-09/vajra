@@ -1,13 +1,13 @@
 export const TODO_XP = 10; // Tejas for each custom quest you clear
 
 export const TASKS = [
-  { id: "workout", title: "Physical Training", category: "BODY", minutes: 30, xp: 30, attr: "strength", attrXP: 3 },
-  { id: "c", title: "C Programming", category: "CODE", minutes: 60, xp: 50, attr: "intelligence", attrXP: 4 },
-  { id: "python", title: "Python Programming", category: "CODE", minutes: 60, xp: 50, attr: "intelligence", attrXP: 4 },
-  { id: "web", title: "Website Development", category: "BUILD", minutes: 120, xp: 80, attr: "intelligence", attrXP: 5 },
-  { id: "drawing", title: "Drawing Practice", category: "CRAFT", minutes: 30, xp: 25, attr: "creativity", attrXP: 3 },
-  { id: "handwriting", title: "Handwriting Practice", category: "CRAFT", minutes: 30, xp: 25, attr: "discipline", attrXP: 3 },
-  { id: "reading", title: "Book Reading", category: "MIND", minutes: 30, xp: 25, attr: "intelligence", attrXP: 3 },
+  { id: "workout", title: "Physical Training", category: "BODY", minutes: 30, xp: 30, attr: "STR", attrXP: 3 },
+  { id: "c", title: "C Programming", category: "CODE", minutes: 60, xp: 50, attr: "INT", attrXP: 4 },
+  { id: "python", title: "Python Programming", category: "CODE", minutes: 60, xp: 50, attr: "INT", attrXP: 4 },
+  { id: "web", title: "Website Development", category: "BUILD", minutes: 120, xp: 80, attr: "INT", attrXP: 5 },
+  { id: "drawing", title: "Drawing Practice", category: "CRAFT", minutes: 30, xp: 25, attr: "WIS", attrXP: 3 },
+  { id: "handwriting", title: "Handwriting Practice", category: "CRAFT", minutes: 30, xp: 25, attr: "DISC", attrXP: 3 },
+  { id: "reading", title: "Book Reading", category: "MIND", minutes: 30, xp: 25, attr: "INT", attrXP: 3 },
 ];
 
 export const CHALLENGES = {
