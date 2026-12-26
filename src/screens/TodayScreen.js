@@ -118,7 +118,7 @@ export default function TodayScreen({ navigation }) {
           <View style={{ marginTop: 6 }}>
             {todosToday.map((t) => (
               <View key={t.id} style={s.todoRow}>
-                <TouchableOpacity style={s.todoMain} onPress={() => toggleTodo(t.id)}>
+                <TouchableOpacity style={s.todoMain} onPress={() => toggleTodo(t.id)} accessible accessibilityRole="checkbox" accessibilityLabel={t.title} accessibilityState={{ checked: !!t.done }}>
                   <Text style={[s.check, t.done && { color: C.green }]}>{t.done ? "✓" : "○"}</Text>
                   <View style={{ flex: 1 }}>
                     <Text style={[T.body, t.done && s.struck]}>{t.title}</Text>
@@ -128,7 +128,7 @@ export default function TodayScreen({ navigation }) {
                     </Text>
                   </View>
                 </TouchableOpacity>
-                <TouchableOpacity onPress={() => onDelete(t)} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
+                <TouchableOpacity onPress={() => onDelete(t)} accessible accessibilityRole="button" accessibilityLabel={`Delete ${t.title}`} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
                   <Text style={s.del}>✕</Text>
                 </TouchableOpacity>
               </View>
