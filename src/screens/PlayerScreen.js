@@ -1,83 +1,72 @@
-import React from "react";
-import { Text, Switch, Alert, View } from "react-native";
+import React, { useState } from "react";
+import { Alert, Text, TextInput, View } from "react-native";
 import { useApp } from "../store";
 import { C } from "../theme";
-import { WORKOUT_LEVELS } from "../data/programs";
-import { Screen, Panel, Button, Meter, Row, T } from "../components/ui";
+import { Screen, Panel, Button, Meter, Row, Stat, T } from "../components/ui";
 
 export default function PlayerScreen({ navigation }) {
-  const { data, rank, stats, setReminders, setReminderHour, changeWorkoutLevel, resetAll } = useApp();
-  const pad = (n) => String(n).padStart(2, "0");
-  const lv = data.workoutLevel;
-  const L = WORKOUT_LEVELS[lv];
+  const { data, rank, level, stats, setPlayerName } = useApp();
+  const [name, setName] = useState(data.playerName || "");
 
-  const onAdvance = () => {
-    if (lv >= 4) {
-      Alert.alert("Maximum level", "You have reached the final beginner progression stage.");
+  const saveName = () => {
+    if (!name.trim()) {
+      Alert.alert("Player name required", "Enter a name before saving your profile.");
       return;
     }
-    Alert.alert("Advance workout level?", "Only advance if your current workouts feel comfortable, controlled and pain-free.", [
-      { text: "Not yet", style: "cancel" },
-      { text: "Advance", onPress: () => changeWorkoutLevel(1) },
-    ]);
+    setPlayerName(name);
+    Alert.alert("Profile updated", "Your ASCEND identity has been saved.");
   };
-  const onReset = () =>
-    Alert.alert("Reset the system?", "This permanently clears your progress, quests, notes and Player name.", [
-      { text: "Cancel", style: "cancel" },
-      { text: "Reset", style: "destructive", onPress: resetAll },
-    ]);
 
   return (
-    <Screen title="SETTINGS" tag={`PLAYER: ${(data.playerName || "UNNAMED").toUpperCase()}`}>
-      <Panel title="ASCENSION PATH · WORKOUT">
+    <Screen title="PLAYER PROFILE" tag="YOUR ASCENSION">
+      <Panel title="IDENTITY">
+        <Text style={T.tag}>PLAYER NAME</Text>
+        <TextInput
+          value={name}
+          onChangeText={setName}
+          placeholder="Enter your player name"
+          placeholderTextColor={C.muted}
+          maxLength={32}
+          returnKeyType="done"
+          onSubmitEditing={saveName}
+          style={{ color: C.text, backgroundColor: C.panel2, borderWidth: 1, borderColor: C.lineSoft, borderRadius: 4, paddingHorizontal: 12, paddingVertical: 11, marginTop: 8, marginBottom: 10 }}
+        />
+        <Button label="SAVE IDENTITY" active onPress={saveName} />
+        <Text style={[T.muted, { marginTop: 9 }]}>Your identity is stored locally on this device.</Text>
+      </Panel>
+
+      <Panel title="CHARACTER OVERVIEW">
         <Row>
-          <Text style={T.heading}>{L.name}</Text>
-          <Text style={T.cyan}>LEVEL {lv + 1} / 5</Text>
+          <View style={{ flex: 1 }}>
+            <Text style={T.mutedTiny}>CURRENT RANK</Text>
+            <Text style={{ color: C.glow, fontSize: 42, fontWeight: "900" }}>{rank}</Text>
+          </View>
+          <View style={{ flex: 1 }}>
+            <Text style={T.mutedTiny}>CHARACTER LEVEL</Text>
+            <Text style={{ color: C.text, fontSize: 30, fontWeight: "900" }}>{level}</Text>
+          </View>
         </Row>
-        <Meter value={lv + 1} max={5} />
-        <Text style={[T.muted, { marginBottom: 12 }]}>
-          Full-body circuits on three days, walks on three days and one rest day each week. Move up only when your
-          current level feels comfortable and pain-free for about two weeks. Today's workout updates immediately.
-        </Text>
-        <View style={{ gap: 10 }}>
-          <Button
-            label={lv >= 4 ? "MAX LEVEL REACHED" : "I AM READY · ADVANCE LEVEL"}
-            active={lv >= 4}
-            onPress={onAdvance}
-          />
-          {lv > 0 ? <Button label="EASE BACK A LEVEL" onPress={() => changeWorkoutLevel(-1)} /> : null}
-          <Button label="OPEN WORKOUT GUIDE" onPress={() => navigation.navigate("Guide", { id: "workout" })} />
+        <Meter value={stats.xp % 150} max={150} />
+        <Text style={T.mutedTiny}>{stats.xp % 150}/150 XP TO NEXT LEVEL · {stats.xp} TOTAL TEJAS</Text>
+        <View style={{ flexDirection: "row", marginTop: 18 }}>
+          <Stat value={stats.streak} label="CURRENT STREAK" />
+          <Stat value={stats.bestStreak} label="BEST STREAK" color={C.gold} />
+          <Stat value={stats.perfectDays} label="PERFECT DAYS" color={C.green} />
         </View>
       </Panel>
 
-      <Panel title="DAILY REMINDER">
-        <Row>
-          <Text style={T.body}>Enable daily reminder</Text>
-          <Switch
-            value={data.reminders}
-            onValueChange={setReminders}
-            trackColor={{ false: C.lineSoft, true: "#1F5FA8" }}
-            thumbColor={data.reminders ? C.glow : "#8FA3BF"}
-          />
-        </Row>
-        <Text style={[T.muted, { marginTop: 8 }]}>
-          Reminder time: {pad(data.reminderHour)}:{pad(data.reminderMinute)} (device local time)
-        </Text>
-        <View style={{ flexDirection: "row", gap: 8, marginTop: 10 }}>
-          <Button small label="− 1 HOUR" onPress={() => setReminderHour((data.reminderHour + 23) % 24)} />
-          <Button small label="+ 1 HOUR" onPress={() => setReminderHour((data.reminderHour + 1) % 24)} />
-        </View>
+      <Panel title="JOURNEY RECORD">
+        <Row><Text style={T.muted}>Journey began</Text><Text style={T.body}>{data.startDate}</Text></Row>
+        <Row style={{ marginTop: 9 }}><Text style={T.muted}>Total activities cleared</Text><Text style={T.body}>{stats.totalDone}</Text></Row>
+        <Row style={{ marginTop: 9 }}><Text style={T.muted}>Unlocked skills</Text><Text style={T.body}>{Object.values(data.unlockedSkills || {}).filter(Boolean).length}</Text></Row>
       </Panel>
 
-      <Panel title="ASCEND PROFILE">
-        <Text style={T.body}>Player: {data.playerName}</Text>
-        <Text style={T.body}>Started: {data.startDate}</Text>
-        <Text style={T.body}>ASCEND Rank: {rank}</Text>
-        <Text style={[T.body, { marginBottom: 12 }]}>Tejas Points: {stats.xp}</Text>
-        <View style={{ gap: 10 }}>
+      <Panel title="PLAYER DESTINATIONS">
+        <View style={{ gap: 9 }}>
+          <Button label="VIEW ATTRIBUTES & SKILLS" onPress={() => navigation.navigate("Status")} />
           <Button label="VIEW ACHIEVEMENTS" onPress={() => navigation.navigate("Badges")} />
           <Button label="OPEN FINANCE" onPress={() => navigation.navigate("Finance")} />
-          <Button danger label="RESET ALL PROGRESS" onPress={onReset} />
+          <Button label="APP SETTINGS" active onPress={() => navigation.navigate("Settings")} />
         </View>
       </Panel>
     </Screen>
