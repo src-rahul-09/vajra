@@ -72,7 +72,7 @@ export const statsFor = (state, today = todayKey()) => {
   return {
     totalDone, perfectDays, streak, todosDone,
     bestStreak: Math.max(best, streak),
-    xp: sumXP(state.completed) + todosDone * TODO_XP,
+    xp: sumXP(state.completed) + todosDone * TODO_XP + (state.bonusXP || 0),
   };
 };
 
