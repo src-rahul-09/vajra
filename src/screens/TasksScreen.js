@@ -57,8 +57,8 @@ export default function TasksScreen() {
       </Panel>
 
       <Panel title="CREATE TASK">
-        <TextInput value={title} onChangeText={setTitle} placeholder="What needs to get done?" placeholderTextColor={C.muted} style={inputStyle} maxLength={100} returnKeyType="done" onSubmitEditing={create} />
-        <TextInput value={dueDate} onChangeText={setDueDate} placeholder="Deadline · YYYY-MM-DD (optional)" placeholderTextColor={C.muted} style={inputStyle} maxLength={10} />
+        <TextInput value={title} onChangeText={setTitle} placeholder="What needs to get done?" accessibilityLabel="Task title" placeholderTextColor={C.muted} style={inputStyle} maxLength={100} returnKeyType="done" onSubmitEditing={create} />
+        <TextInput value={dueDate} onChangeText={setDueDate} placeholder="Deadline · YYYY-MM-DD (optional)" accessibilityLabel="Task deadline in year month day format" placeholderTextColor={C.muted} style={inputStyle} maxLength={10} />
         <Text style={[T.mutedTiny, { marginTop: 13 }]}>PRIORITY</Text>
         <Row style={{ gap: 7, marginTop: 7 }}>
           {["low", "medium", "high"].map((value) => <View key={value} style={{ flex: 1 }}><Button small active={priority === value} label={value.toUpperCase()} onPress={() => setPriority(value)} /></View>)}
