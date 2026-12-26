@@ -1,6 +1,11 @@
 import { TASKS } from "../data/content";
 import { MISSIONS } from "../data/missions";
-import { shiftKey } from "../utils";
+const shiftKey = (key, offset) => {
+  const date = new Date(key + "T12:00:00");
+  date.setDate(date.getDate() + offset);
+  const pad = (value) => String(value).padStart(2, "0");
+  return date.getFullYear() + "-" + pad(date.getMonth() + 1) + "-" + pad(date.getDate());
+};
 
 export const periodKeyFor = (period, today) => {
   if (period === "daily") return today;
