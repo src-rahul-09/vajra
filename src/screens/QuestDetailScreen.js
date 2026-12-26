@@ -6,7 +6,7 @@ import { Screen, Panel, Button, Row, T } from "../components/ui";
 export default function QuestDetailScreen({ route, navigation }) {
   const { tasks, done, toggleTask } = useApp();
   const t = tasks.find((x) => x.id === route.params.id);
-  if (!t) return null;
+  if (!t) return (\n    <Screen bare>\n      <Panel title="QUEST UNAVAILABLE">\n        <Text style={T.body}>This quest could not be found. It may have changed since you opened it.</Text>\n        <Button label="RETURN TO DAILY QUESTS" active onPress={() => navigation.goBack()} style={{ marginTop: 12 }} />\n      </Panel>\n    </Screen>\n  );
   const isDone = !!done[t.id];
   const attributeLabels = { STR: "Strength", INT: "Intelligence", VIT: "Vitality", DEX: "Dexterity", WIS: "Wisdom", CHA: "Charisma", DISC: "Discipline", CREATIVE: "Creative Practice" };
 
