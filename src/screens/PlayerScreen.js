@@ -76,6 +76,7 @@ export default function PlayerScreen({ navigation }) {
         <Text style={[T.body, { marginBottom: 12 }]}>Tejas Points: {stats.xp}</Text>
         <View style={{ gap: 10 }}>
           <Button label="VIEW ACHIEVEMENTS" onPress={() => navigation.navigate("Badges")} />
+          <Button label="OPEN FINANCE" onPress={() => navigation.navigate("Finance")} />
           <Button danger label="RESET ALL PROGRESS" onPress={onReset} />
         </View>
       </Panel>
