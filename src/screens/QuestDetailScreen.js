@@ -8,6 +8,7 @@ export default function QuestDetailScreen({ route, navigation }) {
   const t = tasks.find((x) => x.id === route.params.id);
   if (!t) return null;
   const isDone = !!done[t.id];
+  const attributeLabels = { STR: "Strength", INT: "Intelligence", VIT: "Vitality", DEX: "Dexterity", WIS: "Wisdom", CHA: "Charisma", DISC: "Discipline" };
 
   return (
     <Screen bare>
@@ -31,7 +32,7 @@ export default function QuestDetailScreen({ route, navigation }) {
           <Text style={T.gold}>+{t.xp}</Text>
         </Row>
         <Row style={{ marginTop: 8 }}>
-          <Text style={T.body}>{t.attr[0].toUpperCase() + t.attr.slice(1)}</Text>
+          <Text style={T.body}>{attributeLabels[t.attr] || t.attr}</Text>
           <Text style={T.cyan}>+{t.attrXP}</Text>
         </Row>
         <Row style={{ marginTop: 8 }}>
