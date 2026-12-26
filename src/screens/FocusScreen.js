@@ -9,7 +9,18 @@ import { Button, Meter, T } from "../components/ui";
 export default function FocusScreen({ route, navigation }) {
   const { tasks, done, toggleTask } = useApp();
   const task = tasks.find((x) => x.id === route.params.id);
-  const total = task.minutes * 60;
+  if (!task) {
+    return (
+      <SafeAreaView style={s.safe}>
+        <View style={s.wrap}>
+          <Text style={T.heading}>QUEST UNAVAILABLE</Text>
+          <Text style={[T.muted, { textAlign: "center" }]}>This focus session is no longer available. Return to your daily quests and choose another activity.</Text>
+          <Button label="RETURN" active onPress={() => navigation.goBack()} />
+        </View>
+      </SafeAreaView>
+    );
+  }
+  const total = Math.max(1, Number(task.minutes) || 1) * 60;
 
   const [seconds, setSeconds] = useState(total);
   const [running, setRunning] = useState(true);
