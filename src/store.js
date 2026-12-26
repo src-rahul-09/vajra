@@ -4,6 +4,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as Notifications from "expo-notifications";
 import { TASKS } from "./data/content";
 import { MISSIONS } from "./data/missions";
+import { SKILL_TREES } from "./data/progression";
 import { getMissions, getMissionProgress, missionClaimKey } from "./utils/missions";
 import { dayNum, dayTasks, levelFor, newId, rankFor, statsFor, todayKey, todoVisible } from "./utils";
 
@@ -19,6 +20,8 @@ const initial = () => ({
   schemaVersion: STORAGE_SCHEMA_VERSION,
   bonusXP: 0,
   missionClaims: {},
+  unlockedSkills: {},
+  creativeProgress: 0,
   roadmap: {},
   reminders: false,
   reminderHour: 19,
@@ -120,10 +123,12 @@ export function AppProvider({ children }) {
         if (was) delete o[id];
         else o[id] = true;
         const cur = p.attributes[t.attr] || 0;
+        const isCreative = t.attr === "CREATIVE";
         return {
           ...p,
           completed: { ...p.completed, [today]: o },
-          attributes: { ...p.attributes, [t.attr]: Math.max(0, cur + (was ? -t.attrXP : t.attrXP)) },
+          attributes: isCreative ? p.attributes : { ...p.attributes, [t.attr]: Math.max(0, cur + (was ? -t.attrXP : t.attrXP)) },
+          creativeProgress: isCreative ? Math.max(0, (p.creativeProgress || 0) + (was ? -t.attrXP : t.attrXP)) : (p.creativeProgress || 0),
         };
       }),
     [today],
@@ -145,6 +150,18 @@ export function AppProvider({ children }) {
           [mission.attribute]: (p.attributes?.[mission.attribute] || 0) + mission.attributeXP,
         },
       };
+    });
+  };
+
+  const unlockSkill = (id) => {
+    const skill = SKILL_TREES.find((item) => item.id === id);
+    if (!skill) return;
+    setData((p) => {
+      if (p.unlockedSkills?.[id]) return p;
+      const attributeValue = p.attributes?.[skill.attribute] || 0;
+      const playerLevel = levelFor(statsFor(p, today).xp);
+      if (attributeValue < skill.required || playerLevel < skill.level) return p;
+      return { ...p, unlockedSkills: { ...(p.unlockedSkills || {}), [id]: true } };
     });
   };
 
@@ -232,7 +249,7 @@ export function AppProvider({ children }) {
   };
 
   const value = {
-    data, loaded, today, day, tasks, done, stats, rank, level, missions, claimMission,
+    data, loaded, today, day, tasks, done, stats, rank, level, missions, claimMission, unlockSkill,
     toggleTask, saveNote, recordMissed, toggleRoadmap, changeWorkoutLevel,
     acceptChallenge, todosToday, addTodo, toggleTodo, deleteTodo,
     setReminders, setReminderHour, resetAll,
