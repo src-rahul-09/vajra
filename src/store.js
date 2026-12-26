@@ -146,6 +146,7 @@ export const useApp = () => useContext(Ctx);
 export function AppProvider({ children }) {
   const [data, setData] = useState(initial);
   const [loaded, setLoaded] = useState(false);
+  const [loadError, setLoadError] = useState(false);
   const [today, setToday] = useState(todayKey());
 
   useEffect(() => {
@@ -153,13 +154,19 @@ export function AppProvider({ children }) {
       .then((raw) => {
         if (raw) setData(migrateStoredData(JSON.parse(raw)));
       })
-      .catch(() => {})
+      .catch(() => {
+        // Never persist the blank initial state over a save that could not be read.
+        setLoadError(true);
+        Alert.alert("Save could not be loaded", "ASCEND could not read its local save. To protect your progress, automatic saving has been paused. Close the app and try again.");
+      })
       .finally(() => setLoaded(true));
   }, []);
 
   useEffect(() => {
-    if (loaded) AsyncStorage.setItem(KEY, JSON.stringify(data)).catch(() => {});
-  }, [data, loaded]);
+    if (loaded && !loadError) AsyncStorage.setItem(KEY, JSON.stringify(data)).catch(() => {
+      Alert.alert("Save failed", "ASCEND could not write your latest changes to device storage. Check available storage and keep an external backup.");
+    });
+  }, [data, loaded, loadError]);
 
   // Roll over to the new day when the app returns to the foreground.
   useEffect(() => {
@@ -566,7 +573,7 @@ export function AppProvider({ children }) {
   };
 
   const value = {
-    data, loaded, today, day, tasks, done, stats, rank, level, missions, claimMission, unlockSkill,
+    data, loaded, loadError, today, day, tasks, done, stats, rank, level, missions, claimMission, unlockSkill,
     addGoal, toggleGoal, deleteGoal,
     addProject, updateProjectStatus, addProjectTask, toggleProjectTask, deleteProject,
     toggleTask, saveNote, addNoteEntry, updateNoteEntry, deleteNoteEntry,
