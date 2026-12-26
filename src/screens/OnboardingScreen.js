@@ -41,11 +41,11 @@ export default function OnboardingScreen() {
             <Panel title={`WELCOME, ${clean.toUpperCase()}`}>
               <Text style={s.big}>Do you accept the challenge?</Text>
               <Text style={[T.muted, { marginTop: 8 }]}>
-                100 days. Seven daily quests. No shortcuts. You keep the promises you make to yourself.
+                A year-round journey. Seven daily quests. No shortcuts. You keep the promises you make to yourself.
               </Text>
             </Panel>
 
-            <Panel title="100-DAY SADHANA">
+            <Panel title="YOUR DAILY QUESTS">
               {TASKS.map((t) => (
                 <Row key={t.id} style={{ paddingVertical: 6 }}>
                   <Text style={T.body}>{t.title}</Text>
@@ -56,7 +56,7 @@ export default function OnboardingScreen() {
                 About {Math.round(totalMin / 60)} hours a day in total. You can add your own quests too.
               </Text>
               <Text style={[T.muted, { marginTop: 8 }]}>
-                Clear quests to earn Tejas, raise your attributes and rank up from E to S. Missed days are for
+                Clear quests to earn Tejas, raise your attributes and rise through ranks E to SSS. Missed days are for
                 reflection, never punishment.
               </Text>
             </Panel>
