@@ -8,7 +8,7 @@ import { getMissions, getMissionProgress, missionClaimKey } from "./utils/missio
 import { dayNum, dayTasks, levelFor, newId, rankFor, statsFor, todayKey, todoVisible } from "./utils";
 
 const KEY = "shadow-system-100-v2"; // Preserve the existing save key during migration.
-const STORAGE_SCHEMA_VERSION = 2;
+const STORAGE_SCHEMA_VERSION = 3;
 
 const initial = () => ({
   startDate: todayKey(),
