@@ -94,7 +94,7 @@ The Android application ID is intentionally preserved as `com.shadow.system100` 
 
 ## Data and known limitations
 
-- This release stores data locally with AsyncStorage. There is no account system, cloud backup, or cross-device sync.
+- This release stores data locally with AsyncStorage. Backup export shares a JSON text payload through the device share sheet; users must save it somewhere safe. Restore accepts pasted ASCEND JSON and validates it before replacing the current save. There is no account system or automatic cloud sync.
 - Countdown timers are intended for use while the app is open; they are not guaranteed to continue accurately in the background.
 - Notification delivery depends on Android permissions, device settings, and OS battery policies.
 - Project progress is calculated from its task checklist. Projects do not grant automatic XP.
