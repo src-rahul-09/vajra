@@ -35,7 +35,7 @@ export default function GoalsScreen({ navigation }) {
       Alert.alert("Goal title required", "Give your goal a clear, specific name.");
       return;
     }
-    if (dueDate.trim() && !/^\\d{4}-\\d{2}-\\d{2}$/.test(dueDate.trim())) {
+    if (dueDate.trim() && !/^\d{4}-\d{2}-\d{2}$/.test(dueDate.trim())) {
       Alert.alert("Check the date", "Use YYYY-MM-DD format, or leave the deadline empty.");
       return;
     }
