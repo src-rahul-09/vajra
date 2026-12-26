@@ -7,10 +7,13 @@ import { TASKS } from "../data/content";
 import { Screen, Panel, Button, Meter, Stat, RankBadge, Row, T } from "../components/ui";
 
 const ATTRS = [
-  ["strength", "STRENGTH", C.red],
-  ["intelligence", "INTELLIGENCE", C.cyan],
-  ["creativity", "CREATIVITY", C.purple],
-  ["discipline", "DISCIPLINE", C.gold],
+  ["STR", "STRENGTH", C.red],
+  ["INT", "INTELLIGENCE", C.cyan],
+  ["VIT", "VITALITY", C.green],
+  ["DEX", "DEXTERITY", C.cyan],
+  ["WIS", "WISDOM", C.purple],
+  ["CHA", "CHARISMA", C.gold],
+  ["DISC", "DISCIPLINE", C.gold],
 ];
 
 export default function StatusScreen({ navigation }) {
@@ -48,7 +51,7 @@ export default function StatusScreen({ navigation }) {
         </View>
         <View style={{ flexDirection: "row", marginTop: 16 }}>
           <Stat value={stats.streak} label="CURRENT STREAK" />
-          <Stat value={100 - day} label="DAYS LEFT" />
+          <Stat value={day} label="ASCENT DAY" />
           <Stat value={data.penalties.length} label="MISSED DAYS" />
         </View>
       </Panel>
