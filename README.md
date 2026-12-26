@@ -1,139 +1,113 @@
-# VAJRA — Expo SDK 58
+# ASCEND — The RPG-Based Life Management System
 
-**Become Unbreakable.**
+**Build your life. Earn your ascent.**
 
-VAJRA is a mobile-first, 100-day self-improvement and progression tracker built with Expo and React Native. Its identity blends Indian mythology, dark fantasy, and futuristic RPG aesthetics.
+ASCEND is an offline-first personal development app built with React Native and Expo. It combines practical life management with a restrained RPG progression system: real work earns experience, habits shape attributes, and long-term consistency unlocks milestones.
 
-Build physical strength, sharpen your mind, master programming, develop creativity, and strengthen discipline through daily **Sadhana**, measurable progress, and consistent practice.
+The goal is not to turn life into a game. It is to make progress visible, deliberate, and easier to sustain.
 
-## Brand identity
+## Product principles
 
-| Previous term | VAJRA identity |
-|---|---|
-| Shadow System 100 | **VAJRA** |
-| Shadow Rank | **Vajra Rank** |
-| Daily Quests | **Sadhana** |
-| Hunter's Log | **Warrior's Chronicle** |
-| XP | **Tejas Points** |
-| Level Up | **Ascension** |
+- **Action before aesthetics:** useful daily workflows come first.
+- **Progress earned in real life:** XP and attributes are tied to recorded activity.
+- **Long-term progression:** the day counter has no artificial 100-day cap.
+- **Local-first privacy:** personal data stays on the device in this release.
+- **No punishment loop:** missed days are recorded for reflection; they do not trigger XP penalties.
 
-**Tagline:** Become Unbreakable.  
-**Visual identity:** Midnight black, electric violet, and metallic gold, centered on a divine Vajra emblem.
+## Current features
 
-## SDK 58 upgrade
+### Daily execution
+- Seven daily activities: physical training, C programming, Python, website development, drawing, handwriting, and reading.
+- Daily custom quests, including repeating quests.
+- Daily reflection notes (Warrior's Chronicle).
+- Focus countdown screen for individual activities.
+- Daily, weekly, and monthly missions with claim-once rewards.
 
-This project is configured for Expo SDK 58:
+### Character progression
+- Tejas Points, levels, and ranks from E through SSS.
+- Seven core attributes: STR, INT, VIT, DEX, WIS, CHA, and DISC.
+- Separate creative-practice progress.
+- Attribute-based skill trees and unlockable milestones.
+- Achievement gallery, streaks, perfect days, and lifetime statistics.
 
-- Expo `~58.0.0`
-- React Native `0.88.0`
-- React `19.3.0`
-- `expo-status-bar` `~58.0.5`
-- `expo-notifications` `~58.1.11`
+### Life management
+- Goals with descriptions, target dates, completion state, and filters.
+- Projects linked to goals.
+- Project task lists, progress meters, deadlines, and active/paused/completed states.
+- Calendar history and day-by-day activity details.
+- C, Python, and web-development learning roadmaps.
+- Five-stage beginner workout progression.
 
-SDK 58 requires Node.js 22.13+ on the Node 22 line, Node.js 24.3+ on the Node 24 line, or Node.js 26+. Use a supported even-numbered Node release.
+### Personal settings
+- Player profile and progress summary.
+- Local daily notification reminders.
+- Reminder-time adjustment.
+- Full local progress reset with confirmation.
 
-## Install and validate
+## Technology
 
-1. Install a supported Node.js version.
-2. Open the project folder in VS Code.
-3. Run:
+- React Native
+- Expo SDK 58
+- React 19
+- React Navigation (bottom tabs and native stack)
+- AsyncStorage for local persistence
+- Expo Notifications
+- JavaScript
 
-   ```bash
-   npm install
-   npx expo install --fix
-   npx expo-doctor
-   ```
+## Requirements
 
-4. Resolve any reported issues before building.
+Use a supported Node.js release for the installed Expo SDK. Check the current Expo SDK compatibility guidance before changing Node or upgrading dependencies.
 
-## Build a standalone Android app
+## Run locally
 
-Users do not need Expo Go to install a standalone build.
+```bash
+npm install
+npx expo install --fix
+npx expo-doctor
+npx expo start
+```
 
-Install and sign in to EAS CLI:
+For Android development, use an Android emulator or a physical device. Notification behavior should be tested on a physical Android device.
+
+## Android builds
+
+The EAS configuration provides an internal preview APK and a production Android App Bundle (AAB).
 
 ```bash
 npm install -g eas-cli
 eas login
-eas build:configure
-```
-
-If prompted, use the existing Android application ID `com.shadow.system100` and keep it unchanged once published. The package identifier is retained for continuity with the existing Android app; the user-facing brand is VAJRA.
-
-Create an installable APK for testing:
-
-```bash
 eas build --platform android --profile preview
 ```
 
-Create the Android App Bundle (AAB) for Google Play:
+For a Google Play release:
 
 ```bash
 eas build --platform android --profile production
 ```
 
-The production AAB is the file to upload to Google Play Console. The preview profile produces an APK for direct device testing. EAS may prompt you to create or manage Android signing credentials; allow it to manage credentials unless you already have your own signing key.
+The Android application ID is intentionally preserved as `com.shadow.system100` for continuity with the existing project. Do not change it after publishing.
 
-## Versioning
+## Data and known limitations
 
-The app version is `2.1.0`. Android `versionCode` starts at `3`. EAS production builds use remote app versioning and automatically increment the Android build number.
+- This release stores data locally with AsyncStorage. There is no account system, cloud backup, or cross-device sync.
+- Countdown timers are intended for use while the app is open; they are not guaranteed to continue accurately in the background.
+- Notification delivery depends on Android permissions, device settings, and OS battery policies.
+- Project progress is calculated from its task checklist. Projects do not grant automatic XP.
+- Finance tracking, shared collaboration, and cloud synchronization are not part of this release.
+- A source-level check is not a substitute for testing on a real device. Run Expo Doctor, verify every screen, test migration from an existing save, and build/install the APK before distribution.
 
-Do not change the Android package identifier after publishing the first release.
+## Release configuration
 
-## App features
-
-- 100-day journey dashboard with daily Sadhana completion, Tejas Points, and Vajra Rank progression
-- Seven daily Sadhana activities:
-  - Beginner physical training
-  - C programming
-  - Python programming
-  - Website development
-  - Drawing practice
-  - Handwriting practice
-  - Reading
-- Per-activity focus countdown timers
-- Local progress persistence with AsyncStorage
-- **Warrior's Chronicle** for daily reflection
-- Calendar with daily Sadhana completion indicators
-- Statistics: total clears, perfect days, current and best streaks, category totals, and Tejas Points
-- Attributes: Strength, Intelligence, Creativity, and Discipline
-- Achievement gallery with automatically unlocked milestone badges
-- C and Python practice challenge board
-- Website development skill roadmap with checkable milestones
-- Daily local notification reminders
-- Missed-day log designed for reflection, not punishment
-- Interactive five-stage beginner workout progression
-- Dark, responsive mobile UI using VAJRA's violet-and-gold brand direction
-
-## Notifications
-
-The app uses Expo Notifications for local reminders. Test notification behavior on a physical Android device using an EAS development or preview build. Android notification permissions and exact-alarm behavior vary by OS version and device settings.
-
-## Storage and limitations
-
-- Data is stored locally on this device. There is no account or cloud sync yet.
-- Countdown timers run while the app is open; they do not guarantee background timer completion.
-- Missed days are logged without Tejas Point penalties. Do not use exercise as punishment.
-- Achievement badges unlock automatically when milestone conditions are met.
-- The 100-day day counter is date-based; a missed day does not pause the calendar.
-
-## Daily workload
-
-The current daily plan totals approximately **6 hours**:
-
-| Activity | Time |
-|---|---:|
-| Physical training | 30 min |
-| C programming | 60 min |
-| Python programming | 60 min |
-| Website development | 120 min |
-| Drawing practice | 30 min |
-| Handwriting practice | 30 min |
-| Reading | 30 min |
-| **Total** | **360 min (6 hours)** |
-
-Add breaks and adjust the workload to your circumstances. Start workouts gently, include recovery days, and stop for pain, dizziness, or unusual breathlessness.
+| Setting | Value |
+|---|---|
+| App name | ASCEND |
+| App version | 2.2.0 |
+| Expo SDK | 58 |
+| Android package | `com.shadow.system100` |
+| Android version code | 3 |
+| Storage | AsyncStorage, local device |
+| Main branch for this evolution | `ascend-2027` |
 
 ---
 
-**VAJRA — Become Unbreakable.**
+**ASCEND — Build your life. Earn your ascent.**
