@@ -19,10 +19,7 @@ export const dateKey = (year, monthIndex, day) => `${year}-${pad(monthIndex + 1)
 export const dayNum = (start, today = todayKey()) =>
   Math.max(
     1,
-    Math.min(
-      100,
-      Math.floor((new Date(today + "T00:00:00") - new Date(start + "T00:00:00")) / 86400000) + 1,
-    ),
+    Math.floor((new Date(today + "T00:00:00") - new Date(start + "T00:00:00")) / 86400000) + 1,
   );
 
 export const prettyDate = (key) =>
@@ -32,8 +29,17 @@ export const prettyDate = (key) =>
 
 export const fmtTime = (v) => `${pad(Math.floor(v / 60))}:${pad(v % 60)}`;
 
-export const rankFor = (xp) =>
-  xp >= 5000 ? "S" : xp >= 3000 ? "A" : xp >= 1600 ? "B" : xp >= 600 ? "C" : xp >= 200 ? "D" : "E";
+export const rankFor = (xp) => {
+  const level = levelFor(xp);
+  return level >= 100 ? "SSS"
+    : level >= 91 ? "SS"
+    : level >= 71 ? "S"
+    : level >= 51 ? "A"
+    : level >= 36 ? "B"
+    : level >= 21 ? "C"
+    : level >= 11 ? "D"
+    : "E";
+};
 
 const XP_PER_LEVEL = 150;
 export const levelFor = (xp) => 1 + Math.floor(xp / XP_PER_LEVEL);
