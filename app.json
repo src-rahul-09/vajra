@@ -1,9 +1,9 @@
 {
   "expo": {
-    "name": "Vajra",
-    "slug": "shadow-system-100",
+    "name": "ASCEND",
+    "slug": "ascend",
     "icon": "./assets/icon.png",
-    "version": "2.1.0",
+    "version": "2.2.0",
     "orientation": "portrait",
     "userInterfaceStyle": "dark",
     "android": {
@@ -21,7 +21,7 @@
           "image": "./assets/splash.png",
           "imageWidth": 200,
           "resizeMode": "contain",
-          "backgroundColor": "#000014"
+          "backgroundColor": "#080611"
         }
       ],
       "expo-font"
