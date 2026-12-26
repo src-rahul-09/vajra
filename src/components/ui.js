@@ -51,16 +51,18 @@ export function Panel({ title, children, style, done = false, onPress }) {
   );
 }
 
-export function Button({ label, onPress, active = false, small = false, danger = false, style }) {
+export function Button({ label, onPress, active = false, small = false, danger = false, disabled = false, style }) {
   return (
     <TouchableOpacity
       onPress={onPress}
+      disabled={disabled}
       activeOpacity={0.75}
       style={[
         st.button,
         danger && { borderColor: C.red },
         active && st.buttonActive,
         small && { paddingVertical: 7, paddingHorizontal: 10 },
+        disabled && { opacity: 0.45 },
         style,
       ]}
     >
