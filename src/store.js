@@ -80,7 +80,7 @@ function migrateStoredData(raw) {
     legacyCreativity: raw?.legacyCreativity ?? oldAttributes.creativity ?? 0,
     noteEntries: Array.isArray(raw?.noteEntries) ? raw.noteEntries.filter((entry) => entry && typeof entry.id === "string" && typeof entry.content === "string").map((entry) => ({ ...entry, category: ["general", "learning", "ideas"].includes(entry.category) ? entry.category : "general", title: typeof entry.title === "string" ? entry.title : "", createdAt: entry.createdAt || todayKey(), updatedAt: entry.updatedAt || entry.createdAt || todayKey() })) : [],
     notes: raw?.notes && typeof raw.notes === "object" ? raw.notes : {},
-    financeTransactions: Array.isArray(raw?.financeTransactions) ? raw.financeTransactions.filter((item) => item && typeof item.id === "string" && ["income", "expense"].includes(item.type) && Number.isFinite(Number(item.amount)) && Number(item.amount) > 0).map((item) => ({ ...item, amount: Number(item.amount), category: typeof item.category === "string" ? item.category : "Other", date: /^\\d{4}-\\d{2}-\\d{2}$/.test(item.date || "") ? item.date : todayKey(), note: typeof item.note === "string" ? item.note : "" })) : [],
+    financeTransactions: Array.isArray(raw?.financeTransactions) ? raw.financeTransactions.filter((item) => item && typeof item.id === "string" && ["income", "expense"].includes(item.type) && Number.isFinite(Number(item.amount)) && Number(item.amount) > 0).map((item) => ({ ...item, amount: Number(item.amount), category: typeof item.category === "string" ? item.category : "Other", date: /^\d{4}-\d{2}-\d{2}$/.test(item.date || "") ? item.date : todayKey(), note: typeof item.note === "string" ? item.note : "" })) : [],
     financeBudgets: raw?.financeBudgets && typeof raw.financeBudgets === "object" && !Array.isArray(raw.financeBudgets) ? raw.financeBudgets : {},
     todos: (raw?.todos || []).map((todo) => ({
       ...todo,
@@ -320,7 +320,7 @@ export function AppProvider({ children }) {
   const addFinanceTransaction = (type, amount, category, date = today, note = "") => {
     const value = Number(amount);
     if (!["income", "expense"].includes(type) || !Number.isFinite(value) || value <= 0) return false;
-    if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(date || "")) return false;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date || "")) return false;
     const cleanCategory = String(category || "").trim();
     if (!cleanCategory) return false;
     setData((p) => ({
@@ -340,7 +340,7 @@ export function AppProvider({ children }) {
 
   const setFinanceBudget = (month, category, amount) => {
     const value = Number(amount);
-    if (!/^\\d{4}-\\d{2}$/.test(month || "") || !String(category || "").trim() || !Number.isFinite(value) || value < 0) return false;
+    if (!/^\d{4}-\d{2}$/.test(month || "") || !String(category || "").trim() || !Number.isFinite(value) || value < 0) return false;
     setData((p) => ({
       ...p,
       financeBudgets: {
@@ -493,7 +493,7 @@ export function AppProvider({ children }) {
           return { ok: false, error: `The backup contains invalid ${field} data.` };
         }
       }
-      if (!payload.startDate || !/^\\d{4}-\\d{2}-\\d{2}$/.test(payload.startDate)) {
+      if (!payload.startDate || !/^\d{4}-\d{2}-\d{2}$/.test(payload.startDate)) {
         return { ok: false, error: "The backup is missing a valid journey start date." };
       }
       const restored = migrateStoredData(payload);
