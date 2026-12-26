@@ -1,4 +1,5 @@
-import { TASKS, MISSIONS } from "../data/content";
+import { TASKS } from "../data/content";
+import { MISSIONS } from "../data/missions";
 import { shiftKey } from "../utils";
 
 export const periodKeyFor = (period, today) => {
