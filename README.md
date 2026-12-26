@@ -35,6 +35,7 @@ The goal is not to turn life into a game. It is to make progress visible, delibe
 ### Life management
 - Goals with descriptions, target dates, completion state, and filters.
 - Personal notes and journal archive, stored locally.
+- Finance tracker with income, expenses, category summaries, monthly budgets, and transaction history.
 - Projects linked to goals.
 - Project task lists, progress meters, deadlines, and active/paused/completed states.
 - Calendar history and day-by-day activity details.
@@ -96,7 +97,7 @@ The Android application ID is intentionally preserved as `com.shadow.system100` 
 - Countdown timers are intended for use while the app is open; they are not guaranteed to continue accurately in the background.
 - Notification delivery depends on Android permissions, device settings, and OS battery policies.
 - Project progress is calculated from its task checklist. Projects do not grant automatic XP.
-- Finance tracking, shared collaboration, and cloud synchronization are not part of this release.
+- Finance records are manually entered and stored locally; there is no bank connection, shared collaboration, or cloud synchronization.
 - A source-level check is not a substitute for testing on a real device. Run Expo Doctor, verify every screen, test migration from an existing save, and build/install the APK before distribution.
 
 ## Release configuration
