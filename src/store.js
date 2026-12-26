@@ -9,13 +9,15 @@ import { getMissions, getMissionProgress, missionClaimKey } from "./utils/missio
 import { dayNum, dayTasks, levelFor, newId, rankFor, statsFor, todayKey, todoVisible } from "./utils";
 
 const KEY = "shadow-system-100-v2"; // Preserve the existing save key during migration.
-const STORAGE_SCHEMA_VERSION = 8;
+const STORAGE_SCHEMA_VERSION = 9;
 
 const initial = () => ({
   startDate: todayKey(),
   completed: {},
   notes: {},
   noteEntries: [],
+  financeTransactions: [],
+  financeBudgets: {},
   attributes: { STR: 0, INT: 0, VIT: 0, DEX: 0, WIS: 0, CHA: 0, DISC: 0 },
   legacyCreativity: 0,
   schemaVersion: STORAGE_SCHEMA_VERSION,
@@ -78,6 +80,8 @@ function migrateStoredData(raw) {
     legacyCreativity: raw?.legacyCreativity ?? oldAttributes.creativity ?? 0,
     noteEntries: Array.isArray(raw?.noteEntries) ? raw.noteEntries.filter((entry) => entry && typeof entry.id === "string" && typeof entry.content === "string").map((entry) => ({ ...entry, category: ["general", "learning", "ideas"].includes(entry.category) ? entry.category : "general", title: typeof entry.title === "string" ? entry.title : "", createdAt: entry.createdAt || todayKey(), updatedAt: entry.updatedAt || entry.createdAt || todayKey() })) : [],
     notes: raw?.notes && typeof raw.notes === "object" ? raw.notes : {},
+    financeTransactions: Array.isArray(raw?.financeTransactions) ? raw.financeTransactions.filter((item) => item && typeof item.id === "string" && ["income", "expense"].includes(item.type) && Number.isFinite(Number(item.amount)) && Number(item.amount) > 0).map((item) => ({ ...item, amount: Number(item.amount), category: typeof item.category === "string" ? item.category : "Other", date: /^\\d{4}-\\d{2}-\\d{2}$/.test(item.date || "") ? item.date : todayKey(), note: typeof item.note === "string" ? item.note : "" })) : [],
+    financeBudgets: raw?.financeBudgets && typeof raw.financeBudgets === "object" && !Array.isArray(raw.financeBudgets) ? raw.financeBudgets : {},
     todos: (raw?.todos || []).map((todo) => ({
       ...todo,
       priority: ["low", "medium", "high"].includes(todo.priority) ? todo.priority : "medium",
@@ -313,6 +317,52 @@ export function AppProvider({ children }) {
     ...p,
     noteEntries: (p.noteEntries || []).filter((entry) => entry.id !== id),
   }));
+  const addFinanceTransaction = (type, amount, category, date = today, note = "") => {
+    const value = Number(amount);
+    if (!["income", "expense"].includes(type) || !Number.isFinite(value) || value <= 0) return false;
+    if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(date || "")) return false;
+    const cleanCategory = String(category || "").trim();
+    if (!cleanCategory) return false;
+    setData((p) => ({
+      ...p,
+      financeTransactions: [{
+        id: newId(), type, amount: Math.round(value * 100) / 100,
+        category: cleanCategory, date, note: String(note || "").trim(), createdAt: today,
+      }, ...(p.financeTransactions || [])],
+    }));
+    return true;
+  };
+
+  const deleteFinanceTransaction = (id) => setData((p) => ({
+    ...p,
+    financeTransactions: (p.financeTransactions || []).filter((item) => item.id !== id),
+  }));
+
+  const setFinanceBudget = (month, category, amount) => {
+    const value = Number(amount);
+    if (!/^\\d{4}-\\d{2}$/.test(month || "") || !String(category || "").trim() || !Number.isFinite(value) || value < 0) return false;
+    setData((p) => ({
+      ...p,
+      financeBudgets: {
+        ...(p.financeBudgets || {}),
+        [month]: {
+          ...(p.financeBudgets?.[month] || {}),
+          [category.trim()]: Math.round(value * 100) / 100,
+        },
+      },
+    }));
+    return true;
+  };
+
+  const deleteFinanceBudget = (month, category) => setData((p) => {
+    const monthBudgets = { ...(p.financeBudgets?.[month] || {}) };
+    delete monthBudgets[category];
+    const financeBudgets = { ...(p.financeBudgets || {}) };
+    if (Object.keys(monthBudgets).length) financeBudgets[month] = monthBudgets;
+    else delete financeBudgets[month];
+    return { ...p, financeBudgets };
+  });
+
 
   const recordMissed = useCallback(
     () =>
@@ -410,7 +460,8 @@ export function AppProvider({ children }) {
     data, loaded, today, day, tasks, done, stats, rank, level, missions, claimMission, unlockSkill,
     addGoal, toggleGoal, deleteGoal,
     addProject, updateProjectStatus, addProjectTask, toggleProjectTask, deleteProject,
-    toggleTask, saveNote, addNoteEntry, updateNoteEntry, deleteNoteEntry, recordMissed, toggleRoadmap, changeWorkoutLevel,
+    toggleTask, saveNote, addNoteEntry, updateNoteEntry, deleteNoteEntry,
+    addFinanceTransaction, deleteFinanceTransaction, setFinanceBudget, deleteFinanceBudget, recordMissed, toggleRoadmap, changeWorkoutLevel,
     acceptChallenge, todosToday, addTodo, toggleTodo, deleteTodo,
     setReminders, setReminderHour, resetAll,
   };
