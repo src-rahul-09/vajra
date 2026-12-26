@@ -38,7 +38,8 @@ The goal is not to turn life into a game. It is to make progress visible, delibe
 - Finance tracker with income, expenses, category summaries, monthly budgets, and transaction history.
 - Projects linked to goals.
 - Project task lists, progress meters, deadlines, and active/paused/completed states.
-- Calendar history and day-by-day activity details.
+- Interactive monthly calendar with habit activity markers, personal task schedules, goal/project deadlines, and daily agenda.
+- Day-by-day activity details and journal reflections.
 - C, Python, and web-development learning roadmaps.
 - Five-stage beginner workout progression.
 
