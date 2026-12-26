@@ -9,7 +9,7 @@ import { getMissions, getMissionProgress, missionClaimKey } from "./utils/missio
 import { dayNum, dayTasks, levelFor, newId, rankFor, statsFor, todayKey, todoVisible } from "./utils";
 
 const KEY = "shadow-system-100-v2"; // Preserve the existing save key during migration.
-const STORAGE_SCHEMA_VERSION = 4;
+const STORAGE_SCHEMA_VERSION = 5;
 
 const initial = () => ({
   startDate: todayKey(),
@@ -22,6 +22,7 @@ const initial = () => ({
   missionClaims: {},
   unlockedSkills: {},
   creativeProgress: 0,
+  goals: [],
   roadmap: {},
   reminders: false,
   reminderHour: 19,
@@ -165,6 +166,38 @@ export function AppProvider({ children }) {
     });
   };
 
+  const addGoal = (title, description = "", dueDate = "") => {
+    const cleanTitle = title.trim();
+    if (!cleanTitle) return false;
+    setData((p) => ({
+      ...p,
+      goals: [{
+        id: newId(),
+        title: cleanTitle,
+        description: description.trim(),
+        dueDate: dueDate.trim(),
+        createdAt: today,
+        completed: false,
+        completedAt: null,
+      }, ...(p.goals || [])],
+    }));
+    return true;
+  };
+
+  const toggleGoal = (id) => setData((p) => ({
+    ...p,
+    goals: (p.goals || []).map((goal) => goal.id !== id ? goal : {
+      ...goal,
+      completed: !goal.completed,
+      completedAt: goal.completed ? null : today,
+    }),
+  }));
+
+  const deleteGoal = (id) => setData((p) => ({
+    ...p,
+    goals: (p.goals || []).filter((goal) => goal.id !== id),
+  }));
+
   const saveNote = useCallback((text) => setData((p) => ({ ...p, notes: { ...p.notes, [today]: text } })), [today]);
 
   const recordMissed = useCallback(
@@ -249,7 +282,7 @@ export function AppProvider({ children }) {
   };
 
   const value = {
-    data, loaded, today, day, tasks, done, stats, rank, level, missions, claimMission, unlockSkill,
+    data, loaded, today, day, tasks, done, stats, rank, level, missions, claimMission, unlockSkill,\n    addGoal, toggleGoal, deleteGoal,
     toggleTask, saveNote, recordMissed, toggleRoadmap, changeWorkoutLevel,
     acceptChallenge, todosToday, addTodo, toggleTodo, deleteTodo,
     setReminders, setReminderHour, resetAll,
