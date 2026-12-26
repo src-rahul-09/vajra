@@ -87,7 +87,7 @@ export default function TasksScreen() {
           return (
             <View key={task.id} style={{ paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: C.lineSoft }}>
               <Row style={{ alignItems: "flex-start" }}>
-                <TouchableOpacity onPress={() => toggleTodo(task.id)} style={{ flexDirection: "row", flex: 1, gap: 10 }}>
+                <TouchableOpacity onPress={() => toggleTodo(task.id)} accessible accessibilityRole="checkbox" accessibilityLabel={task.title} accessibilityState={{ checked: completed }} style={{ flexDirection: "row", flex: 1, gap: 10 }}>
                   <Text style={{ color: completed ? C.green : C.cyan, fontSize: 20 }}>{completed ? "✓" : "○"}</Text>
                   <View style={{ flex: 1 }}>
                     <Text style={[T.body, completed && { color: C.muted, textDecorationLine: "line-through" }]}>{task.title}</Text>
@@ -99,7 +99,7 @@ export default function TasksScreen() {
                 </TouchableOpacity>
                 <View style={{ alignItems: "flex-end", gap: 7 }}>
                   <Text style={{ color: priorityColor[task.priority || "medium"], fontSize: 9, fontWeight: "900" }}>●</Text>
-                  <TouchableOpacity onPress={() => remove(task)}><Text style={{ color: C.red, fontSize: 15, padding: 4 }}>×</Text></TouchableOpacity>
+                  <TouchableOpacity onPress={() => remove(task)} accessible accessibilityRole="button" accessibilityLabel={`Delete ${task.title}`} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}><Text style={{ color: C.red, fontSize: 15, padding: 4 }}>×</Text></TouchableOpacity>
                 </View>
               </Row>
             </View>
