@@ -91,7 +91,7 @@ export default function SettingsScreen() {
             <Text style={T.body}>Daily quest reminder</Text>
             <Text style={[T.muted, { marginTop: 4 }]}>A local notification to help you return to your daily priorities.</Text>
           </View>
-          <Switch value={!!data.reminders} onValueChange={setReminders} trackColor={{ false: C.lineSoft, true: C.blue }} thumbColor={data.reminders ? C.glow : "#8FA3BF"} />
+          <Switch accessibilityRole="switch" accessibilityLabel="Daily quest reminder" value={!!data.reminders} onValueChange={setReminders} trackColor={{ false: C.lineSoft, true: C.blue }} thumbColor={data.reminders ? C.glow : "#8FA3BF"} />
         </Row>
         <View style={{ marginTop: 18, alignItems: "center" }}>
           <Text style={T.mutedTiny}>REMINDER TIME · DEVICE LOCAL</Text>
@@ -146,6 +146,7 @@ export default function SettingsScreen() {
           <TextInput
             value={backupText}
             onChangeText={setBackupText}
+            accessibilityLabel={backupMode === "export" ? "ASCEND backup JSON" : "Paste ASCEND backup JSON"}
             editable={backupMode === "import" && !busy}
             multiline
             selectTextOnFocus={backupMode === "export"}
