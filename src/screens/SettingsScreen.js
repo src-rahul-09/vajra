@@ -64,7 +64,7 @@ export default function SettingsScreen() {
             if (result.ok) {
               setBackupMode("");
               setBackupText("");
-              Alert.alert("Restore complete", "Your ASCEND backup has been restored.");
+              Alert.alert("Restore complete", result.warning || "Your ASCEND backup has been restored.");
             } else {
               Alert.alert("Restore failed", result.error || "The backup could not be restored. Your current data was kept.");
             }
