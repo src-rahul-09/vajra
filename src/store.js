@@ -86,7 +86,7 @@ function migrateStoredData(raw) {
     ...base,
     ...source,
     startDate: validDate(source.startDate) ? source.startDate : base.startDate,
-    completed: safeObject(source.completed),
+    completed: Object.fromEntries(Object.entries(safeObject(source.completed)).filter(([key, value]) => validDate(key) && isRecord(value))),
     notes: safeObject(source.notes),
     noteEntries: safeArray(source.noteEntries)
       .filter((entry) => isRecord(entry) && typeof entry.id === "string" && typeof entry.content === "string")
@@ -520,6 +520,9 @@ export function AppProvider({ children }) {
         return { ok: false, error: "Backup is empty or exceeds the 10 MB import limit." };
       }
       const parsed = JSON.parse(rawBackup);
+      if (parsed?.app === "ASCEND" && parsed.formatVersion !== 1) {
+        return { ok: false, error: "This backup format version is not supported by this ASCEND release." };
+      }
       const payload = parsed?.app === "ASCEND" ? parsed.data : parsed;
       if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
         return { ok: false, error: "This file is not a valid ASCEND backup." };
@@ -543,6 +546,12 @@ export function AppProvider({ children }) {
       // Persist first. If storage rejects the write, the current in-memory save remains active.
       await AsyncStorage.setItem(KEY, JSON.stringify(restored));
       setData(restored);
+      try {
+        if (restored.reminders) await scheduleDaily(restored.reminderHour, restored.reminderMinute);
+        else await Notifications.cancelAllScheduledNotificationsAsync();
+      } catch (notificationError) {
+        return { ok: true, warning: "Data was restored, but the daily reminder could not be rescheduled. Check notification permissions in Android settings." };
+      }
       return { ok: true };
     } catch (error) {
       return { ok: false, error: "The backup could not be read or saved. Your current data has not been replaced." };
