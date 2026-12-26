@@ -61,7 +61,14 @@ function Tabs() {
 }
 
 export default function RootNavigator() {
-  const { loaded, data } = useApp();
+  const { loaded, loadError, data } = useApp();
+  if (loadError) {
+    return (
+      <Text style={{ flex: 1, backgroundColor: C.bg, color: C.red, textAlign: "center", paddingHorizontal: 28, paddingTop: 140, fontWeight: "900", letterSpacing: 1, lineHeight: 26 }}>
+        LOCAL SAVE UNAVAILABLE{"\\n\\n"}ASCEND has paused automatic saving to protect your existing data. Close the app and try opening it again.
+      </Text>
+    );
+  }
   if (!loaded) {
     return (
       <Text style={{ flex: 1, backgroundColor: C.bg, color: C.cyan, textAlign: "center", paddingTop: 140, fontWeight: "900", letterSpacing: 3 }}>
