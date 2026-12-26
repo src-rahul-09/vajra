@@ -9,7 +9,7 @@ import { getMissions, getMissionProgress, missionClaimKey } from "./utils/missio
 import { dayNum, dayTasks, levelFor, newId, rankFor, statsFor, todayKey, todoVisible } from "./utils";
 
 const KEY = "shadow-system-100-v2"; // Preserve the existing save key during migration.
-const STORAGE_SCHEMA_VERSION = 6;
+const STORAGE_SCHEMA_VERSION = 7;
 
 const initial = () => ({
   startDate: todayKey(),
@@ -75,6 +75,15 @@ function migrateStoredData(raw) {
         },
     // Preserve the old creativity score rather than misclassifying it.
     legacyCreativity: raw?.legacyCreativity ?? oldAttributes.creativity ?? 0,
+    todos: (raw?.todos || []).map((todo) => ({
+      ...todo,
+      priority: ["low", "medium", "high"].includes(todo.priority) ? todo.priority : "medium",
+      dueDate: todo.dueDate || "",
+      repeatMode: ["none", "daily", "weekly"].includes(todo.repeatMode)
+        ? todo.repeatMode
+        : (todo.repeat ? "daily" : "none"),
+      doneOn: todo.doneOn || {},
+    })),
     schemaVersion: STORAGE_SCHEMA_VERSION,
   };
 }
@@ -289,10 +298,21 @@ export function AppProvider({ children }) {
     () => data.todos.filter((t) => todoVisible(t, today)).map((t) => ({ ...t, done: !!t.doneOn[today] })),
     [data.todos, today],
   );
-  const addTodo = (title, repeat) => {
+  const addTodo = (title, repeat, options = {}) => {
     const clean = title.trim();
     if (!clean) return false;
-    setData((p) => ({ ...p, todos: [...p.todos, { id: newId(), title: clean, repeat: !!repeat, date: today, doneOn: {} }] }));
+    const repeatMode = options.repeatMode || (repeat ? "daily" : "none");
+    if (!["none", "daily", "weekly"].includes(repeatMode)) return false;
+    const priority = ["low", "medium", "high"].includes(options.priority) ? options.priority : "medium";
+    const dueDate = typeof options.dueDate === "string" ? options.dueDate.trim() : "";
+    if (dueDate && !/^\\d{4}-\\d{2}-\\d{2}$/.test(dueDate)) return false;
+    setData((p) => ({
+      ...p,
+      todos: [{
+        id: newId(), title: clean, repeat: repeatMode !== "none", repeatMode,
+        priority, dueDate, date: today, doneOn: {},
+      }, ...(p.todos || [])],
+    }));
     return true;
   };
   const toggleTodo = (id) =>
