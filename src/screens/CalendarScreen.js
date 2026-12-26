@@ -64,6 +64,10 @@ export default function CalendarScreen({ navigation }) {
                 onPress={() => setSelected(key)}
                 onLongPress={() => navigation.navigate("DayDetail", { key })}
                 activeOpacity={0.75}
+                accessible
+                accessibilityRole="button"
+                accessibilityLabel={`${prettyDate(key)}${completed ? `, ${completed} habits completed` : ""}${scheduled ? ", deadline scheduled" : ""}${key === today ? ", today" : ""}`}
+                accessibilityState={{ selected: selectedDay }}
                 style={[
                   s.cell,
                   completed > 0 && s.partial,
