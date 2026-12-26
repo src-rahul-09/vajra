@@ -343,7 +343,8 @@ export function AppProvider({ children }) {
   };
 
   const value = {
-    data, loaded, today, day, tasks, done, stats, rank, level, missions, claimMission, unlockSkill,\n    addGoal, toggleGoal, deleteGoal,\n    addProject, updateProjectStatus, addProjectTask, toggleProjectTask, deleteProject,
+    data, loaded, today, day, tasks, done, stats, rank, level, missions, claimMission, unlockSkill,
+    addGoal, toggleGoal, deleteGoal,\n    addProject, updateProjectStatus, addProjectTask, toggleProjectTask, deleteProject,
     toggleTask, saveNote, recordMissed, toggleRoadmap, changeWorkoutLevel,
     acceptChallenge, todosToday, addTodo, toggleTodo, deleteTodo,
     setReminders, setReminderHour, resetAll,
