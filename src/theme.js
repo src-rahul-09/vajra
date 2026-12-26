@@ -1,19 +1,19 @@
-// Solo Leveling "System" palette: near-black navy, electric blue glow, white-blue text.
+// ASCEND design system: dark fantasy foundations with violet, royal blue and restrained gold.
 export const C = {
-  bg: "#02050D",
-  panel: "#071226",
-  panel2: "#0A1B38",
-  line: "#1B4B8F",
-  lineSoft: "#12294D",
-  cyan: "#3DB2FF",
-  glow: "#8BD8FF",
-  blue: "#1F6BFF",
-  text: "#E8F4FF",
-  muted: "#6E8DB4",
-  green: "#37F2B4",
-  gold: "#FFC857",
-  red: "#FF4D6A",
-  purple: "#8E7CFF",
+  bg: "#080611",
+  panel: "#110D20",
+  panel2: "#19132B",
+  line: "#49336F",
+  lineSoft: "#2A2140",
+  cyan: "#8B6CFF",
+  glow: "#C2B1FF",
+  blue: "#315DCC",
+  text: "#F2EEFF",
+  muted: "#9A91B5",
+  green: "#4ADA03",
+  gold: "#D9B66F",
+  red: "#FF647C",
+  purple: "#8750F7",
 };
 
 export const glowText = {
