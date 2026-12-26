@@ -69,10 +69,10 @@ export default function PlayerScreen({ navigation }) {
         </View>
       </Panel>
 
-      <Panel title="100-DAY PROTOCOL">
+      <Panel title="ASCEND PROFILE">
         <Text style={T.body}>Player: {data.playerName}</Text>
         <Text style={T.body}>Started: {data.startDate}</Text>
-        <Text style={T.body}>Vajra Rank: {rank}</Text>
+        <Text style={T.body}>ASCEND Rank: {rank}</Text>
         <Text style={[T.body, { marginBottom: 12 }]}>Tejas Points: {stats.xp}</Text>
         <View style={{ gap: 10 }}>
           <Button label="VIEW ACHIEVEMENTS" onPress={() => navigation.navigate("Badges")} />
