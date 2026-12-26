@@ -89,19 +89,19 @@ export default function FinanceScreen() {
           <View style={{ flex: 1 }}><Button label="EXPENSE" active={type === "expense"} onPress={() => { setType("expense"); setCategory("Food"); }} /></View>
           <View style={{ flex: 1 }}><Button label="INCOME" active={type === "income"} onPress={() => { setType("income"); setCategory("Freelance"); }} /></View>
         </Row>
-        <TextInput value={amount} onChangeText={setAmount} placeholder="Amount (₹)" placeholderTextColor={C.muted} keyboardType="decimal-pad" style={s.input} />
+        <TextInput value={amount} onChangeText={setAmount} placeholder="Amount (₹)" accessibilityLabel="Transaction amount in Indian rupees" placeholderTextColor={C.muted} keyboardType="decimal-pad" style={s.input} />
         <Text style={[T.tag, { marginTop: 8 }]}>CATEGORY</Text>
         <Row style={{ flexWrap: "wrap", justifyContent: "flex-start", gap: 6, marginTop: 8 }}>
           {categories.map((item) => <Button key={item} small label={item.toUpperCase()} active={category === item} onPress={() => setCategory(item)} />)}
         </Row>
-        <TextInput value={date} onChangeText={setDate} placeholder="Date: YYYY-MM-DD" placeholderTextColor={C.muted} maxLength={10} style={s.input} />
-        <TextInput value={note} onChangeText={setNote} placeholder="Description (optional)" placeholderTextColor={C.muted} maxLength={120} style={s.input} />
+        <TextInput value={date} onChangeText={setDate} placeholder="Date: YYYY-MM-DD" accessibilityLabel="Transaction date in year month day format" placeholderTextColor={C.muted} maxLength={10} style={s.input} />
+        <TextInput value={note} onChangeText={setNote} placeholder="Description (optional)" accessibilityLabel="Transaction description" placeholderTextColor={C.muted} maxLength={120} style={s.input} />
         <Button label="SAVE TRANSACTION" active onPress={saveTransaction} style={{ marginTop: 5 }} />
       </Panel>
 
       <Panel title="MONTHLY BUDGETS">
         <Text style={T.muted}>Set a spending limit for each category. Progress is calculated from expenses recorded this month.</Text>
-        <TextInput value={budgetAmount} onChangeText={setBudgetAmount} placeholder="Monthly limit (₹)" placeholderTextColor={C.muted} keyboardType="decimal-pad" style={s.input} />
+        <TextInput value={budgetAmount} onChangeText={setBudgetAmount} placeholder="Monthly limit (₹)" accessibilityLabel="Monthly budget limit in Indian rupees" placeholderTextColor={C.muted} keyboardType="decimal-pad" style={s.input} />
         <Row style={{ flexWrap: "wrap", justifyContent: "flex-start", gap: 6, marginVertical: 8 }}>
           {EXPENSE_CATEGORIES.map((item) => <Button key={item} small label={item.toUpperCase()} active={budgetCategory === item} onPress={() => setBudgetCategory(item)} />)}
         </Row>
@@ -133,14 +133,14 @@ export default function FinanceScreen() {
         ) : monthTransactions.map((item) => (
           <View key={item.id} style={s.transaction}>
             <Row>
-              <View style={{ flex: 1 }}>
-                <Text style={T.body}>{item.category}</Text>
+              <View style={{ flex: 1, minWidth: 0 }}>
+                <Text style={T.body} numberOfLines={1}>{item.category}</Text>
                 <Text style={T.mutedTiny}>{item.date}{item.note ? ` · ${item.note}` : ""}</Text>
               </View>
-              <Text style={[s.amount, { color: item.type === "income" ? C.green : C.red }]}>
+              <Text numberOfLines={1} style={[s.amount, { color: item.type === "income" ? C.green : C.red }]}>
                 {item.type === "income" ? "+" : "−"}{money(item.amount)}
               </Text>
-              <Button small danger label="✕" onPress={() => confirmDelete(item)} style={{ marginLeft: 8 }} />
+              <Button small danger label="DELETE" onPress={() => confirmDelete(item)} style={{ marginLeft: 8 }} />
             </Row>
           </View>
         ))}
