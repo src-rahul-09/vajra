@@ -3,6 +3,8 @@ import { Alert, AppState, Platform } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as Notifications from "expo-notifications";
 import { TASKS } from "./data/content";
+import { MISSIONS } from "./data/missions";
+import { getMissions, getMissionProgress, missionClaimKey } from "./utils/missions";
 import { dayNum, dayTasks, levelFor, newId, rankFor, statsFor, todayKey, todoVisible } from "./utils";
 
 const KEY = "shadow-system-100-v2"; // Preserve the existing save key during migration.
@@ -15,6 +17,8 @@ const initial = () => ({
   attributes: { STR: 0, INT: 0, VIT: 0, DEX: 0, WIS: 0, CHA: 0, DISC: 0 },
   legacyCreativity: 0,
   schemaVersion: STORAGE_SCHEMA_VERSION,
+  bonusXP: 0,
+  missionClaims: {},
   roadmap: {},
   reminders: false,
   reminderHour: 19,
@@ -105,6 +109,7 @@ export function AppProvider({ children }) {
   const stats = useMemo(() => statsFor(data, today), [data, today]);
   const rank = rankFor(stats.xp);
   const level = levelFor(stats.xp);
+  const missions = useMemo(() => getMissions(data, today), [data, today]);
 
   const toggleTask = useCallback(
     (id) =>
@@ -123,6 +128,25 @@ export function AppProvider({ children }) {
       }),
     [today],
   );
+
+  const claimMission = (id) => {
+    const mission = MISSIONS.find((item) => item.id === id);
+    if (!mission) return;
+    setData((p) => {
+      const claimKey = missionClaimKey(mission, today);
+      if (p.missionClaims?.[claimKey]) return p;
+      if (getMissionProgress(mission, p, today) < mission.target) return p;
+      return {
+        ...p,
+        bonusXP: (p.bonusXP || 0) + mission.rewardXP,
+        missionClaims: { ...(p.missionClaims || {}), [claimKey]: true },
+        attributes: {
+          ...p.attributes,
+          [mission.attribute]: (p.attributes?.[mission.attribute] || 0) + mission.attributeXP,
+        },
+      };
+    });
+  };
 
   const saveNote = useCallback((text) => setData((p) => ({ ...p, notes: { ...p.notes, [today]: text } })), [today]);
 
@@ -208,7 +232,7 @@ export function AppProvider({ children }) {
   };
 
   const value = {
-    data, loaded, today, day, tasks, done, stats, rank, level,
+    data, loaded, today, day, tasks, done, stats, rank, level, missions, claimMission,
     toggleTask, saveNote, recordMissed, toggleRoadmap, changeWorkoutLevel,
     acceptChallenge, todosToday, addTodo, toggleTodo, deleteTodo,
     setReminders, setReminderHour, resetAll,
