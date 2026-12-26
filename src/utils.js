@@ -88,10 +88,16 @@ const getDailyProject = (track, day) => {
 };
 
 // A custom quest shows on its own day; unfinished one-offs carry over; repeating ones show daily.
-export const todoVisible = (t, key) =>
-  t.repeat
-    ? key >= t.date
-    : key === t.date || !!t.doneOn?.[key] || (key > t.date && Object.keys(t.doneOn || {}).length === 0);
+export const todoVisible = (t, key) => {
+  const mode = t.repeatMode || (t.repeat ? "daily" : "none");
+  if (mode === "daily") return key >= t.date;
+  if (mode === "weekly") {
+    const created = new Date(t.date + "T12:00:00").getDay();
+    const current = new Date(key + "T12:00:00").getDay();
+    return key >= t.date && created === current;
+  }
+  return key === t.date || !!t.doneOn?.[key] || (key > t.date && Object.keys(t.doneOn || {}).length === 0);
+};
 
 export const newId = () => `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
 
