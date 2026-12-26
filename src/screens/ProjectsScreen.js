@@ -35,7 +35,7 @@ export default function ProjectsScreen() {
 
   const create = () => {
     if (!title.trim()) return Alert.alert("Project title required", "Give this project a clear name.");
-    if (dueDate.trim() && !/^\d{4}-\d{2}-\d{2}$/.test(dueDate.trim())) {
+    if (dueDate.trim() && !isValidDateKey(dueDate.trim())) {
       return Alert.alert("Check the date", "Use YYYY-MM-DD or leave the deadline empty.");
     }
     addProject(title, description, goalId, dueDate);
