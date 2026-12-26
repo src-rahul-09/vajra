@@ -10,6 +10,8 @@ export function Screen({ title, tag = "SYSTEM", right, children, bare = false })
       <ScrollView
         contentContainerStyle={st.scroll}
         keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="on-drag"
+        automaticallyAdjustKeyboardInsets
         showsVerticalScrollIndicator={false}
       >
         {!bare && (
@@ -34,6 +36,8 @@ export function Panel({ title, children, style, done = false, onPress }) {
     <Wrap
       onPress={onPress}
       activeOpacity={0.8}
+      accessible={!!onPress}
+      accessibilityRole={onPress ? "button" : undefined}
       style={[st.panel, done && st.panelDone, style]}
     >
       <View style={[st.corner, st.tl]} />
@@ -57,11 +61,14 @@ export function Button({ label, onPress, active = false, small = false, danger =
       onPress={onPress}
       disabled={disabled}
       activeOpacity={0.75}
+      accessible
+      accessibilityRole="button"
+      accessibilityLabel={label}
       style={[
         st.button,
         danger && { borderColor: C.red },
         active && st.buttonActive,
-        small && { paddingVertical: 7, paddingHorizontal: 10 },
+        small && { paddingVertical: 7, paddingHorizontal: 10, minHeight: 44, minWidth: 44 },
         disabled && { opacity: 0.45 },
         style,
       ]}
@@ -111,7 +118,7 @@ export const Row = ({ children, style }) => <View style={[st.row, style]}>{child
 
 export const st = StyleSheet.create({
   safe: { flex: 1, backgroundColor: C.bg },
-  scroll: { padding: 16, paddingBottom: 40, maxWidth: 760, width: "100%", alignSelf: "center" },
+  scroll: { padding: 16, paddingBottom: 40, maxWidth: 760, width: "100%", alignSelf: "center", flexGrow: 1 },
   head: { flexDirection: "row", alignItems: "center", marginBottom: 16 },
   tag: { color: C.cyan, fontSize: 10, fontWeight: "800", letterSpacing: 2.5 },
   title: { color: C.text, fontSize: 24, fontWeight: "900", letterSpacing: 1.5, marginTop: 4, ...glowText },
@@ -142,6 +149,7 @@ export const st = StyleSheet.create({
     borderRadius: 3,
     paddingHorizontal: 14,
     paddingVertical: 10,
+    minHeight: 44,
     alignItems: "center",
     justifyContent: "center",
     backgroundColor: "rgba(61,178,255,0.08)",
