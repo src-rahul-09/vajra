@@ -73,6 +73,7 @@ export default function GoalsScreen({ navigation }) {
           value={title}
           onChangeText={setTitle}
           placeholder="Goal title — e.g. Build a portfolio"
+          accessibilityLabel="Goal title"
           placeholderTextColor={C.muted}
           style={inputStyle}
           maxLength={90}
@@ -82,6 +83,7 @@ export default function GoalsScreen({ navigation }) {
           value={description}
           onChangeText={setDescription}
           placeholder="Why does this matter? (optional)"
+          accessibilityLabel="Goal description"
           placeholderTextColor={C.muted}
           style={[inputStyle, { minHeight: 76, textAlignVertical: "top" }]}
           multiline
@@ -91,6 +93,7 @@ export default function GoalsScreen({ navigation }) {
           value={dueDate}
           onChangeText={setDueDate}
           placeholder="Target date: YYYY-MM-DD (optional)"
+          accessibilityLabel="Goal target date in year month day format"
           placeholderTextColor={C.muted}
           style={inputStyle}
           maxLength={10}
