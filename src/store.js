@@ -548,7 +548,16 @@ export function AppProvider({ children }) {
           return { ok: false, error: `The backup contains invalid ${field} data.` };
         }
       }
-      if (!payload.startDate || !/^\d{4}-\d{2}-\d{2}$/.test(payload.startDate)) {
+      if (Number(payload.schemaVersion || 0) > STORAGE_SCHEMA_VERSION) {
+        return { ok: false, error: "This backup was created by a newer ASCEND data version. Update the app before restoring it." };
+      }
+      const backupStart = typeof payload.startDate === "string" ? new Date(payload.startDate + "T12:00:00") : null;
+      const validStart = backupStart && !Number.isNaN(backupStart.getTime())
+        && /^\d{4}-\d{2}-\d{2}$/.test(payload.startDate)
+        && backupStart.getFullYear() === Number(payload.startDate.slice(0, 4))
+        && backupStart.getMonth() + 1 === Number(payload.startDate.slice(5, 7))
+        && backupStart.getDate() === Number(payload.startDate.slice(8, 10));
+      if (!validStart) {
         return { ok: false, error: "The backup is missing a valid journey start date." };
       }
       const restored = migrateStoredData(payload);
