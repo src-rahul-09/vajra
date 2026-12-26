@@ -1,0 +1,30 @@
+name: ASCEND validation
+
+on:
+  push:
+    branches: [master, ascend-2027]
+  pull_request:
+    branches: [master, ascend-2027]
+
+jobs:
+  validate:
+    name: Install, Expo Doctor and Android bundle
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Check Expo configuration and dependencies
+        run: npx expo-doctor
+
+      - name: Export Android JavaScript bundle
+        run: npx expo export --platform android
