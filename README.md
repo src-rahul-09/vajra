@@ -20,7 +20,8 @@ The goal is not to turn life into a game. It is to make progress visible, delibe
 - Seven daily activities: physical training, C programming, Python, website development, drawing, handwriting, and reading.
 - Unified task manager with priorities, deadlines, one-time tasks, and daily/weekly recurrence.
 - Daily custom quests, including repeating quests.
-- Daily reflection notes (Warrior's Chronicle).
+- Daily reflection notes (Warrior's Chronicle), preserved in a journal archive.
+- Offline notes library with general, learning, and ideas categories, editing, deletion, search, and filtering.
 - Focus countdown screen for individual activities.
 - Daily, weekly, and monthly missions with claim-once rewards.
 
@@ -33,6 +34,7 @@ The goal is not to turn life into a game. It is to make progress visible, delibe
 
 ### Life management
 - Goals with descriptions, target dates, completion state, and filters.
+- Personal notes and journal archive, stored locally.
 - Projects linked to goals.
 - Project task lists, progress meters, deadlines, and active/paused/completed states.
 - Calendar history and day-by-day activity details.
