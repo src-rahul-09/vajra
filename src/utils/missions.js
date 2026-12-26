@@ -9,7 +9,7 @@ const shiftKey = (key, offset) => {
 
 export const periodKeyFor = (period, today) => {
   if (period === "daily") return today;
-  if (period === "monthly") return today.slice(0, 7);
+  if (period === "monthly") return today.slice(0, 7) + "-01";
   const date = new Date(today + "T12:00:00");
   const offset = (date.getDay() + 6) % 7;
   return shiftKey(today, -offset);
