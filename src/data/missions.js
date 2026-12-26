@@ -62,7 +62,7 @@ export const MISSIONS = [
     metric: "customClears",
     target: 5,
     rewardXP: 75,
-    attribute: "WIS",
+    attribute: "DISC",
     attributeXP: 2,
   },
   {
@@ -95,7 +95,7 @@ export const MISSIONS = [
     metric: "customClears",
     target: 20,
     rewardXP: 200,
-    attribute: "CHA",
+    attribute: "DISC",
     attributeXP: 3,
   },
 ];
