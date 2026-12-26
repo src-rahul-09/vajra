@@ -464,6 +464,48 @@ export function AppProvider({ children }) {
 
   const setReminderHour = (hour) => setReminderTime(hour, data.reminderMinute);
 
+  const exportBackup = () => JSON.stringify({
+    app: "ASCEND",
+    formatVersion: 1,
+    exportedAt: new Date().toISOString(),
+    data,
+  }, null, 2);
+
+  const importBackup = async (rawBackup) => {
+    try {
+      if (typeof rawBackup !== "string" || rawBackup.length > 10 * 1024 * 1024) {
+        return { ok: false, error: "Backup is empty or exceeds the 10 MB import limit." };
+      }
+      const parsed = JSON.parse(rawBackup);
+      const payload = parsed?.app === "ASCEND" ? parsed.data : parsed;
+      if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
+        return { ok: false, error: "This file is not a valid ASCEND backup." };
+      }
+      const objectFields = ["completed", "notes", "attributes"];
+      for (const field of objectFields) {
+        if (payload[field] !== undefined && (!payload[field] || typeof payload[field] !== "object" || Array.isArray(payload[field]))) {
+          return { ok: false, error: `The backup contains invalid ${field} data.` };
+        }
+      }
+      const arrayFields = ["todos", "goals", "projects", "noteEntries", "financeTransactions", "penalties"];
+      for (const field of arrayFields) {
+        if (payload[field] !== undefined && !Array.isArray(payload[field])) {
+          return { ok: false, error: `The backup contains invalid ${field} data.` };
+        }
+      }
+      if (!payload.startDate || !/^\\d{4}-\\d{2}-\\d{2}$/.test(payload.startDate)) {
+        return { ok: false, error: "The backup is missing a valid journey start date." };
+      }
+      const restored = migrateStoredData(payload);
+      // Persist first. If storage rejects the write, the current in-memory save remains active.
+      await AsyncStorage.setItem(KEY, JSON.stringify(restored));
+      setData(restored);
+      return { ok: true };
+    } catch (error) {
+      return { ok: false, error: "The backup could not be read or saved. Your current data has not been replaced." };
+    }
+  };
+
   const resetAll = async () => {
     try { await Notifications.cancelAllScheduledNotificationsAsync(); } catch (e) {}
     setData(initial());
@@ -476,7 +518,7 @@ export function AppProvider({ children }) {
     toggleTask, saveNote, addNoteEntry, updateNoteEntry, deleteNoteEntry,
     addFinanceTransaction, deleteFinanceTransaction, setFinanceBudget, deleteFinanceBudget, recordMissed, toggleRoadmap, changeWorkoutLevel,
     acceptChallenge, setPlayerName, todosToday, addTodo, toggleTodo, deleteTodo,
-    setReminders, setReminderHour, setReminderTime, resetAll,
+    setReminders, setReminderHour, setReminderTime, exportBackup, importBackup, resetAll,
   };
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
