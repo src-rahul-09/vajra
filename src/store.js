@@ -9,12 +9,13 @@ import { getMissions, getMissionProgress, missionClaimKey } from "./utils/missio
 import { dayNum, dayTasks, levelFor, newId, rankFor, statsFor, todayKey, todoVisible } from "./utils";
 
 const KEY = "shadow-system-100-v2"; // Preserve the existing save key during migration.
-const STORAGE_SCHEMA_VERSION = 7;
+const STORAGE_SCHEMA_VERSION = 8;
 
 const initial = () => ({
   startDate: todayKey(),
   completed: {},
   notes: {},
+  noteEntries: [],
   attributes: { STR: 0, INT: 0, VIT: 0, DEX: 0, WIS: 0, CHA: 0, DISC: 0 },
   legacyCreativity: 0,
   schemaVersion: STORAGE_SCHEMA_VERSION,
@@ -75,6 +76,8 @@ function migrateStoredData(raw) {
         },
     // Preserve the old creativity score rather than misclassifying it.
     legacyCreativity: raw?.legacyCreativity ?? oldAttributes.creativity ?? 0,
+    noteEntries: Array.isArray(raw?.noteEntries) ? raw.noteEntries.filter((entry) => entry && typeof entry.id === "string" && typeof entry.content === "string").map((entry) => ({ ...entry, category: ["general", "learning", "ideas"].includes(entry.category) ? entry.category : "general", title: typeof entry.title === "string" ? entry.title : "", createdAt: entry.createdAt || todayKey(), updatedAt: entry.updatedAt || entry.createdAt || todayKey() })) : [],
+    notes: raw?.notes && typeof raw.notes === "object" ? raw.notes : {},
     todos: (raw?.todos || []).map((todo) => ({
       ...todo,
       priority: ["low", "medium", "high"].includes(todo.priority) ? todo.priority : "medium",
@@ -270,6 +273,47 @@ export function AppProvider({ children }) {
 
   const saveNote = useCallback((text) => setData((p) => ({ ...p, notes: { ...p.notes, [today]: text } })), [today]);
 
+  const addNoteEntry = (title, content, category = "general") => {
+    const cleanContent = content.trim();
+    if (!cleanContent) return false;
+    const cleanTitle = title.trim();
+    const safeCategory = ["general", "learning", "ideas"].includes(category) ? category : "general";
+    setData((p) => ({
+      ...p,
+      noteEntries: [{
+        id: newId(),
+        title: cleanTitle || (safeCategory === "learning" ? "Learning note" : safeCategory === "ideas" ? "New idea" : "Untitled note"),
+        content: cleanContent,
+        category: safeCategory,
+        createdAt: today,
+        updatedAt: today,
+      }, ...(p.noteEntries || [])],
+    }));
+    return true;
+  };
+
+  const updateNoteEntry = (id, title, content, category = "general") => {
+    const cleanContent = content.trim();
+    if (!cleanContent) return false;
+    const safeCategory = ["general", "learning", "ideas"].includes(category) ? category : "general";
+    setData((p) => ({
+      ...p,
+      noteEntries: (p.noteEntries || []).map((entry) => entry.id !== id ? entry : {
+        ...entry,
+        title: title.trim() || "Untitled note",
+        content: cleanContent,
+        category: safeCategory,
+        updatedAt: today,
+      }),
+    }));
+    return true;
+  };
+
+  const deleteNoteEntry = (id) => setData((p) => ({
+    ...p,
+    noteEntries: (p.noteEntries || []).filter((entry) => entry.id !== id),
+  }));
+
   const recordMissed = useCallback(
     () =>
       setData((p) =>
@@ -366,7 +410,7 @@ export function AppProvider({ children }) {
     data, loaded, today, day, tasks, done, stats, rank, level, missions, claimMission, unlockSkill,
     addGoal, toggleGoal, deleteGoal,
     addProject, updateProjectStatus, addProjectTask, toggleProjectTask, deleteProject,
-    toggleTask, saveNote, recordMissed, toggleRoadmap, changeWorkoutLevel,
+    toggleTask, saveNote, addNoteEntry, updateNoteEntry, deleteNoteEntry, recordMissed, toggleRoadmap, changeWorkoutLevel,
     acceptChallenge, todosToday, addTodo, toggleTodo, deleteTodo,
     setReminders, setReminderHour, resetAll,
   };
