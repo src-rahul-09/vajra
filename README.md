@@ -18,6 +18,7 @@ The goal is not to turn life into a game. It is to make progress visible, delibe
 
 ### Daily execution
 - Seven daily activities: physical training, C programming, Python, website development, drawing, handwriting, and reading.
+- Unified task manager with priorities, deadlines, one-time tasks, and daily/weekly recurrence.
 - Daily custom quests, including repeating quests.
 - Daily reflection notes (Warrior's Chronicle).
 - Focus countdown screen for individual activities.
