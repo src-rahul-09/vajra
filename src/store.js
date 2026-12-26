@@ -67,7 +67,12 @@ function migrateStoredData(raw) {
   const isRecord = (value) => !!value && typeof value === "object" && !Array.isArray(value);
   const safeObject = (value) => isRecord(value) ? value : {};
   const safeArray = (value) => Array.isArray(value) ? value : [];
-  const validDate = (value) => typeof value === "string" && /^\\d{4}-\\d{2}-\\d{2}$/.test(value);
+  const validDate = (value) => {
+    if (typeof value !== "string" || !/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) return false;
+    const date = new Date(value + "T12:00:00");
+    return !Number.isNaN(date.getTime()) && date.getFullYear() === Number(value.slice(0, 4)) && date.getMonth() + 1 === Number(value.slice(5, 7)) && date.getDate() === Number(value.slice(8, 10));
+  };
+  const finiteScore = (value) => Number.isFinite(Number(value)) ? Math.max(0, Number(value)) : 0;
 
   const todos = safeArray(source.todos)
     .filter((todo) => isRecord(todo) && typeof todo.id === "string" && typeof todo.title === "string")
@@ -107,19 +112,16 @@ function migrateStoredData(raw) {
         note: typeof item.note === "string" ? item.note : "",
       })),
     financeBudgets: safeObject(source.financeBudgets),
-    attributes: migrated
-      ? { ...base.attributes, ...oldAttributes }
-      : {
-          ...base.attributes,
-          STR: oldAttributes.STR ?? oldAttributes.strength ?? 0,
-          INT: oldAttributes.INT ?? oldAttributes.intelligence ?? 0,
-          VIT: oldAttributes.VIT ?? 0,
-          DEX: oldAttributes.DEX ?? 0,
-          WIS: oldAttributes.WIS ?? 0,
-          CHA: oldAttributes.CHA ?? 0,
-          DISC: oldAttributes.DISC ?? oldAttributes.discipline ?? 0,
-        },
-    legacyCreativity: source.legacyCreativity ?? oldAttributes.creativity ?? 0,
+    attributes: Object.fromEntries(Object.keys(base.attributes).map((key) => {
+      const legacyValue = key === "STR" ? oldAttributes.strength
+        : key === "INT" ? oldAttributes.intelligence
+        : key === "DISC" ? oldAttributes.discipline
+        : undefined;
+      return [key, finiteScore(migrated ? oldAttributes[key] : (oldAttributes[key] ?? legacyValue ?? base.attributes[key]))];
+    })),
+    legacyCreativity: finiteScore(source.legacyCreativity ?? oldAttributes.creativity ?? 0),
+    creativeProgress: finiteScore(source.creativeProgress),
+    bonusXP: finiteScore(source.bonusXP),
     todos,
     goals: safeArray(source.goals).filter((goal) => isRecord(goal) && typeof goal.id === "string" && typeof goal.title === "string"),
     projects: safeArray(source.projects)
