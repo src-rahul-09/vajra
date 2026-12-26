@@ -16,7 +16,7 @@ const inputStyle = {
   marginTop: 9,
 };
 
-export default function GoalsScreen() {
+export default function GoalsScreen({ navigation }) {
   const { data, addGoal, toggleGoal, deleteGoal } = useApp();
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
@@ -55,7 +55,7 @@ export default function GoalsScreen() {
   );
 
   return (
-    <Screen title="GOALS" tag="LIFE MANAGEMENT">
+    <Screen title="GOALS" tag="LIFE MANAGEMENT" right={<Button small label="PROJECTS →" onPress={() => navigation.navigate("Projects")} />}>
       <Panel title="YOUR DIRECTION">
         <View style={{ flexDirection: "row" }}>
           <Stat value={goals.length} label="TOTAL GOALS" />
