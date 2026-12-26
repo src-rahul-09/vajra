@@ -59,11 +59,54 @@ async function scheduleDaily(hour, minute) {
 // Upgrade old saves in place without losing quests, notes, roadmaps or history.
 function migrateStoredData(raw) {
   const base = initial();
-  const oldAttributes = raw?.attributes || {};
-  const migrated = raw?.schemaVersion >= STORAGE_SCHEMA_VERSION;
+  const source = raw && typeof raw === "object" && !Array.isArray(raw) ? raw : {};
+  const oldAttributes = source.attributes && typeof source.attributes === "object" && !Array.isArray(source.attributes)
+    ? source.attributes
+    : {};
+  const migrated = Number(source.schemaVersion) >= STORAGE_SCHEMA_VERSION;
+  const isRecord = (value) => !!value && typeof value === "object" && !Array.isArray(value);
+  const safeObject = (value) => isRecord(value) ? value : {};
+  const safeArray = (value) => Array.isArray(value) ? value : [];
+  const validDate = (value) => typeof value === "string" && /^\\d{4}-\\d{2}-\\d{2}$/.test(value);
+
+  const todos = safeArray(source.todos)
+    .filter((todo) => isRecord(todo) && typeof todo.id === "string" && typeof todo.title === "string")
+    .map((todo) => ({
+      ...todo,
+      priority: ["low", "medium", "high"].includes(todo.priority) ? todo.priority : "medium",
+      dueDate: validDate(todo.dueDate) ? todo.dueDate : "",
+      repeatMode: ["none", "daily", "weekly"].includes(todo.repeatMode)
+        ? todo.repeatMode
+        : (todo.repeat ? "daily" : "none"),
+      doneOn: safeObject(todo.doneOn),
+      date: validDate(todo.date) ? todo.date : todayKey(),
+    }));
+
   return {
     ...base,
-    ...raw,
+    ...source,
+    startDate: validDate(source.startDate) ? source.startDate : base.startDate,
+    completed: safeObject(source.completed),
+    notes: safeObject(source.notes),
+    noteEntries: safeArray(source.noteEntries)
+      .filter((entry) => isRecord(entry) && typeof entry.id === "string" && typeof entry.content === "string")
+      .map((entry) => ({
+        ...entry,
+        category: ["general", "learning", "ideas"].includes(entry.category) ? entry.category : "general",
+        title: typeof entry.title === "string" ? entry.title : "",
+        createdAt: validDate(entry.createdAt) ? entry.createdAt : todayKey(),
+        updatedAt: validDate(entry.updatedAt) ? entry.updatedAt : (validDate(entry.createdAt) ? entry.createdAt : todayKey()),
+      })),
+    financeTransactions: safeArray(source.financeTransactions)
+      .filter((item) => isRecord(item) && typeof item.id === "string" && ["income", "expense"].includes(item.type) && Number.isFinite(Number(item.amount)) && Number(item.amount) > 0)
+      .map((item) => ({
+        ...item,
+        amount: Number(item.amount),
+        category: typeof item.category === "string" && item.category.trim() ? item.category.trim() : "Other",
+        date: validDate(item.date) ? item.date : todayKey(),
+        note: typeof item.note === "string" ? item.note : "",
+      })),
+    financeBudgets: safeObject(source.financeBudgets),
     attributes: migrated
       ? { ...base.attributes, ...oldAttributes }
       : {
@@ -76,21 +119,21 @@ function migrateStoredData(raw) {
           CHA: oldAttributes.CHA ?? 0,
           DISC: oldAttributes.DISC ?? oldAttributes.discipline ?? 0,
         },
-    // Preserve the old creativity score rather than misclassifying it.
-    legacyCreativity: raw?.legacyCreativity ?? oldAttributes.creativity ?? 0,
-    noteEntries: Array.isArray(raw?.noteEntries) ? raw.noteEntries.filter((entry) => entry && typeof entry.id === "string" && typeof entry.content === "string").map((entry) => ({ ...entry, category: ["general", "learning", "ideas"].includes(entry.category) ? entry.category : "general", title: typeof entry.title === "string" ? entry.title : "", createdAt: entry.createdAt || todayKey(), updatedAt: entry.updatedAt || entry.createdAt || todayKey() })) : [],
-    notes: raw?.notes && typeof raw.notes === "object" ? raw.notes : {},
-    financeTransactions: Array.isArray(raw?.financeTransactions) ? raw.financeTransactions.filter((item) => item && typeof item.id === "string" && ["income", "expense"].includes(item.type) && Number.isFinite(Number(item.amount)) && Number(item.amount) > 0).map((item) => ({ ...item, amount: Number(item.amount), category: typeof item.category === "string" ? item.category : "Other", date: /^\d{4}-\d{2}-\d{2}$/.test(item.date || "") ? item.date : todayKey(), note: typeof item.note === "string" ? item.note : "" })) : [],
-    financeBudgets: raw?.financeBudgets && typeof raw.financeBudgets === "object" && !Array.isArray(raw.financeBudgets) ? raw.financeBudgets : {},
-    todos: (raw?.todos || []).map((todo) => ({
-      ...todo,
-      priority: ["low", "medium", "high"].includes(todo.priority) ? todo.priority : "medium",
-      dueDate: todo.dueDate || "",
-      repeatMode: ["none", "daily", "weekly"].includes(todo.repeatMode)
-        ? todo.repeatMode
-        : (todo.repeat ? "daily" : "none"),
-      doneOn: todo.doneOn || {},
-    })),
+    legacyCreativity: source.legacyCreativity ?? oldAttributes.creativity ?? 0,
+    todos,
+    goals: safeArray(source.goals).filter((goal) => isRecord(goal) && typeof goal.id === "string" && typeof goal.title === "string"),
+    projects: safeArray(source.projects)
+      .filter((project) => isRecord(project) && typeof project.id === "string" && typeof project.title === "string")
+      .map((project) => ({ ...project, tasks: safeArray(project.tasks).filter((task) => isRecord(task) && typeof task.id === "string" && typeof task.title === "string") })),
+    roadmap: safeObject(source.roadmap),
+    missionClaims: safeObject(source.missionClaims),
+    unlockedSkills: safeObject(source.unlockedSkills),
+    penalties: safeArray(source.penalties).filter((item) => isRecord(item) && validDate(item.date)),
+    workoutLevel: Math.max(0, Math.min(4, Number.isFinite(Number(source.workoutLevel)) ? Math.floor(Number(source.workoutLevel)) : 0)),
+    playerName: typeof source.playerName === "string" ? source.playerName.slice(0, 32) : "",
+    reminderHour: Math.max(0, Math.min(23, Number.isFinite(Number(source.reminderHour)) ? Math.floor(Number(source.reminderHour)) : 19)),
+    reminderMinute: Math.max(0, Math.min(59, Number.isFinite(Number(source.reminderMinute)) ? Math.floor(Number(source.reminderMinute)) : 0)),
+    reminders: source.reminders === true,
     schemaVersion: STORAGE_SCHEMA_VERSION,
   };
 }
