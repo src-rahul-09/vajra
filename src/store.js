@@ -481,7 +481,7 @@ export function AppProvider({ children }) {
       if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
         return { ok: false, error: "This file is not a valid ASCEND backup." };
       }
-      const objectFields = ["completed", "notes", "attributes"];
+      const objectFields = ["completed", "notes", "attributes", "roadmap", "missionClaims", "unlockedSkills", "financeBudgets"];
       for (const field of objectFields) {
         if (payload[field] !== undefined && (!payload[field] || typeof payload[field] !== "object" || Array.isArray(payload[field]))) {
           return { ok: false, error: `The backup contains invalid ${field} data.` };
