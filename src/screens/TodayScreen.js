@@ -122,9 +122,10 @@ export default function TodayScreen({ navigation }) {
                   <Text style={[s.check, t.done && { color: C.green }]}>{t.done ? "✓" : "○"}</Text>
                   <View style={{ flex: 1 }}>
                     <Text style={[T.body, t.done && s.struck]}>{t.title}</Text>
-                    {t.repeat || t.date < today ? (
-                      <Text style={T.mutedTiny}>{t.repeat ? "DAILY" : "CARRIED OVER"}</Text>
-                    ) : null}
+                    <Text style={T.mutedTiny}>
+                      {(t.priority || "medium").toUpperCase()} PRIORITY · {(t.repeatMode || (t.repeat ? "daily" : "none")).toUpperCase()}
+                      {t.dueDate ? ` · DUE ${t.dueDate}` : t.date < today && !t.repeat ? " · CARRIED OVER" : ""}
+                    </Text>
                   </View>
                 </TouchableOpacity>
                 <TouchableOpacity onPress={() => onDelete(t)} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
