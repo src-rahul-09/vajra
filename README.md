@@ -44,10 +44,10 @@ The goal is not to turn life into a game. It is to make progress visible, delibe
 - Five-stage beginner workout progression.
 
 ### Personal settings
-- Player profile and progress summary.
-- Local daily notification reminders.
-- Reminder-time adjustment.
-- Full local progress reset with confirmation.
+- Editable player identity and character progress profile.
+- Dedicated settings screen for workout progression and local daily reminders.
+- Reminder scheduling in 15-minute and one-hour increments.
+- Local data and privacy information with a confirmed full-progress reset.
 
 ## Technology
 
