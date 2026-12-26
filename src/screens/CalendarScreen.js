@@ -6,7 +6,6 @@ import { dateKey, prettyDate, todoVisible } from "../utils";
 import { TASKS } from "../data/content";
 import { Screen, Panel, Button, Row, Stat, T } from "../components/ui";
 
-const pad = (value) => String(value).padStart(2, "0");
 
 export default function CalendarScreen({ navigation }) {
   const { data, stats, today } = useApp();
@@ -29,7 +28,6 @@ export default function CalendarScreen({ navigation }) {
     return { completedHabits, personalTasks, dueTasks, goals, projects, journal };
   }, [data, selected]);
 
-  const selectedDate = new Date(`${selected}T12:00:00`);
   const monthHabits = (key) => TASKS.filter((task) => data.completed?.[key]?.[task.id]).length;
   const hasSchedule = (key) =>
     (data.todos || []).some((task) => task.dueDate === key) ||
