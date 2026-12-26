@@ -102,6 +102,25 @@ The Android application ID is intentionally preserved as `com.shadow.system100` 
 - Finance records are manually entered and stored locally; there is no bank connection, shared collaboration, or cloud synchronization.
 - A source-level check is not a substitute for testing on a real device. Run Expo Doctor, verify every screen, test migration from an existing save, and build/install the APK before distribution.
 
+## Release audit status
+
+### Source review completed
+- Reviewed the app entry point, root navigation, core screens, shared UI controls and local data store.
+- Checked that stack navigation targets used by the main screens are registered.
+- Hardened save migration against malformed records, invalid dates and non-numeric progression values.
+- Prevented the app from overwriting an unreadable local save with a blank initial state.
+- Added visible storage read/write failure messages.
+- Validated backup format versions and restored reminder scheduling with imported data.
+
+### Still required before release
+- Install dependencies and run `npx expo-doctor`.
+- Run the app on an Android emulator and a physical Android device.
+- Test fresh install, onboarding, existing-save migration, backup export/restore, notification permissions, offline use and app restart persistence.
+- Verify Android back navigation, keyboard behaviour, small-screen layouts and accessibility.
+- Build and install the preview APK; resolve every build/runtime error before calling the release ready.
+
+Source review does not replace device testing. ASCEND is still in development until the remaining checks pass.
+
 ## Release configuration
 
 | Setting | Value |
