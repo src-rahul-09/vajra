@@ -14,6 +14,7 @@ import PlayerScreen from "../screens/PlayerScreen";
 import GoalsScreen from "../screens/GoalsScreen";
 import ProjectsScreen from "../screens/ProjectsScreen";
 import TasksScreen from "../screens/TasksScreen";
+import NotesScreen from "../screens/NotesScreen";
 import QuestDetailScreen from "../screens/QuestDetailScreen";
 import FocusScreen from "../screens/FocusScreen";
 import DayDetailScreen from "../screens/DayDetailScreen";
@@ -82,6 +83,7 @@ export default function RootNavigator() {
           <Stack.Screen name="Tabs" component={Tabs} options={{ headerShown: false }} />
           <Stack.Screen name="Projects" component={ProjectsScreen} options={{ title: "PROJECT MANAGEMENT" }} />
           <Stack.Screen name="Tasks" component={TasksScreen} options={{ title: "TASK MANAGEMENT" }} />
+          <Stack.Screen name="Notes" component={NotesScreen} options={{ title: "NOTES & JOURNAL" }} />
           <Stack.Screen name="QuestDetail" component={QuestDetailScreen} options={{ title: "QUEST DETAILS" }} />
           <Stack.Screen name="Guide" component={GuideScreen} options={{ title: "GUIDE" }} />
           <Stack.Screen name="DayDetail" component={DayDetailScreen} options={{ title: "DAY LOG" }} />
