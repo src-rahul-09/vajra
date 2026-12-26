@@ -475,8 +475,8 @@ export function AppProvider({ children }) {
     addProject, updateProjectStatus, addProjectTask, toggleProjectTask, deleteProject,
     toggleTask, saveNote, addNoteEntry, updateNoteEntry, deleteNoteEntry,
     addFinanceTransaction, deleteFinanceTransaction, setFinanceBudget, deleteFinanceBudget, recordMissed, toggleRoadmap, changeWorkoutLevel,
-    acceptChallenge, todosToday, addTodo, toggleTodo, deleteTodo,
-    setReminders, setReminderHour, resetAll,
+    acceptChallenge, setPlayerName, todosToday, addTodo, toggleTodo, deleteTodo,
+    setReminders, setReminderHour, setReminderTime, resetAll,
   };
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
