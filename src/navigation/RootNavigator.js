@@ -41,10 +41,19 @@ function Tabs() {
     <Tab.Navigator
       screenOptions={({ route }) => ({
         headerShown: false,
+        tabBarHideOnKeyboard: true,
         tabBarActiveTintColor: C.glow,
         tabBarInactiveTintColor: C.muted,
-        tabBarStyle: { backgroundColor: C.panel, borderTopColor: C.line, borderTopWidth: 1 },
+        tabBarStyle: {
+          backgroundColor: C.panel,
+          borderTopColor: C.line,
+          borderTopWidth: 1,
+          minHeight: 62,
+          paddingTop: 5,
+          paddingBottom: 7,
+        },
         tabBarLabelStyle: { fontSize: 10, fontWeight: "800", letterSpacing: 0.8 },
+        tabBarAccessibilityLabel: `${route.name} tab`,
         tabBarIcon: ({ focused, color, size }) => (
           <Ionicons name={ICONS[route.name][focused ? 0 : 1]} size={size} color={color} />
         ),
