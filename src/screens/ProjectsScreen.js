@@ -132,7 +132,7 @@ export default function ProjectsScreen() {
                   }} />
                 </View>
                 {tasks.map((task) => (
-                  <TouchableOpacity key={task.id} onPress={() => toggleProjectTask(project.id, task.id)} activeOpacity={0.75} style={{ flexDirection: "row", alignItems: "center", paddingVertical: 8 }}>
+                  <TouchableOpacity key={task.id} onPress={() => toggleProjectTask(project.id, task.id)} activeOpacity={0.75} accessible accessibilityRole="checkbox" accessibilityLabel={task.title} accessibilityState={{ checked: !!task.completed }} style={{ flexDirection: "row", alignItems: "center", minHeight: 44, paddingVertical: 8 }}>
                     <Text style={{ color: task.completed ? C.green : C.cyan, fontSize: 17, marginRight: 9 }}>{task.completed ? "☑" : "□"}</Text>
                     <Text style={[T.body, { flex: 1, textDecorationLine: task.completed ? "line-through" : "none", color: task.completed ? C.muted : C.text }]}>{task.title}</Text>
                   </TouchableOpacity>
