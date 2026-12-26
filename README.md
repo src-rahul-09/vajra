@@ -109,6 +109,12 @@ The Android application ID is intentionally preserved as `com.shadow.system100` 
 - Improved shared button touch targets to a 44-point minimum, including compact controls.
 - Added accessible button roles and labels to shared controls and made tappable panels announce as buttons.
 - Improved keyboard interaction by dismissing the keyboard on scroll and adjusting scroll insets automatically.
+- Added accessible date labels and selected states to the calendar.
+- Added accessible checkbox and delete labels to task and project lists.
+- Added safe recovery screens when a quest or focus-session target is unavailable.
+- Added accessible labels to notes, finance, goal, player-profile and backup form fields.
+- Improved finance transaction deletion wording and narrow-row text handling.
+- Centralized strict calendar-date validation for goals, tasks, projects and finance entries.
 - Improved bottom-tab usability with keyboard-aware hiding, clearer accessibility labels and a more generous touch area.
 - Checked that stack navigation targets used by the main screens are registered.
 - Hardened save migration against malformed records, invalid dates and non-numeric progression values.
@@ -120,7 +126,7 @@ The Android application ID is intentionally preserved as `com.shadow.system100` 
 - Install dependencies and run `npx expo-doctor`.
 - Run the app on an Android emulator and a physical Android device.
 - Test fresh install, onboarding, existing-save migration, backup export/restore, notification permissions, offline use and app restart persistence.
-- Verify Android back navigation, keyboard behaviour, small-screen layouts and accessibility, including TalkBack and actual touch-target usability.
+- Verify Android back navigation, keyboard behaviour, small-screen layouts and accessibility, including TalkBack and actual touch-target usability. Source-level accessibility labels do not prove TalkBack usability.
 - Build and install the preview APK; resolve every build/runtime error before calling the release ready.
 
 Source review does not replace device testing. ASCEND is still in development until the remaining checks pass.
