@@ -5,13 +5,16 @@ import * as Notifications from "expo-notifications";
 import { TASKS } from "./data/content";
 import { dayNum, dayTasks, levelFor, newId, rankFor, statsFor, todayKey, todoVisible } from "./utils";
 
-const KEY = "shadow-system-100-v2"; // same key as before: existing progress is kept
+const KEY = "shadow-system-100-v2"; // Preserve the existing save key during migration.
+const STORAGE_SCHEMA_VERSION = 2;
 
 const initial = () => ({
   startDate: todayKey(),
   completed: {},
   notes: {},
-  attributes: { strength: 0, intelligence: 0, creativity: 0, discipline: 0 },
+  attributes: { STR: 0, INT: 0, VIT: 0, DEX: 0, WIS: 0, CHA: 0, DISC: 0 },
+  legacyCreativity: 0,
+  schemaVersion: STORAGE_SCHEMA_VERSION,
   roadmap: {},
   reminders: false,
   reminderHour: 19,
@@ -41,6 +44,32 @@ async function scheduleDaily(hour, minute) {
   });
 }
 
+// Upgrade old saves in place without losing quests, notes, roadmaps or history.
+function migrateStoredData(raw) {
+  const base = initial();
+  const oldAttributes = raw?.attributes || {};
+  const migrated = raw?.schemaVersion >= STORAGE_SCHEMA_VERSION;
+  return {
+    ...base,
+    ...raw,
+    attributes: migrated
+      ? { ...base.attributes, ...oldAttributes }
+      : {
+          ...base.attributes,
+          STR: oldAttributes.STR ?? oldAttributes.strength ?? 0,
+          INT: oldAttributes.INT ?? oldAttributes.intelligence ?? 0,
+          VIT: oldAttributes.VIT ?? 0,
+          DEX: oldAttributes.DEX ?? 0,
+          WIS: oldAttributes.WIS ?? 0,
+          CHA: oldAttributes.CHA ?? 0,
+          DISC: oldAttributes.DISC ?? oldAttributes.discipline ?? 0,
+        },
+    // Preserve the old creativity score rather than misclassifying it.
+    legacyCreativity: raw?.legacyCreativity ?? oldAttributes.creativity ?? 0,
+    schemaVersion: STORAGE_SCHEMA_VERSION,
+  };
+}
+
 const Ctx = createContext(null);
 export const useApp = () => useContext(Ctx);
 
@@ -52,7 +81,7 @@ export function AppProvider({ children }) {
   useEffect(() => {
     AsyncStorage.getItem(KEY)
       .then((raw) => {
-        if (raw) setData({ ...initial(), ...JSON.parse(raw) });
+        if (raw) setData(migrateStoredData(JSON.parse(raw)));
       })
       .catch(() => {})
       .finally(() => setLoaded(true));
@@ -143,8 +172,8 @@ export function AppProvider({ children }) {
         else doneOn[today] = true;
         return { ...t, doneOn };
       });
-      const cur = p.attributes.discipline || 0;
-      return { ...p, todos, attributes: { ...p.attributes, discipline: Math.max(0, cur + (was ? -1 : 1)) } };
+      const cur = p.attributes.DISC || 0;
+      return { ...p, todos, attributes: { ...p.attributes, DISC: Math.max(0, cur + (was ? -1 : 1)) } };
     });
   const deleteTodo = (id) => setData((p) => ({ ...p, todos: p.todos.filter((t) => t.id !== id) }));
 
