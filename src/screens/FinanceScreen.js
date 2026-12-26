@@ -41,7 +41,7 @@ export default function FinanceScreen() {
       Alert.alert("Check the amount", "Enter an amount greater than zero.");
       return;
     }
-    if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(date)) {
+    if (!isValidDateKey(date.trim())) {
       Alert.alert("Check the date", "Use YYYY-MM-DD format.");
       return;
     }
