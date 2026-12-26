@@ -11,6 +11,7 @@ import CalendarScreen from "../screens/CalendarScreen";
 import RoadmapScreen from "../screens/RoadmapScreen";
 import StatusScreen from "../screens/StatusScreen";
 import PlayerScreen from "../screens/PlayerScreen";
+import GoalsScreen from "../screens/GoalsScreen";
 import QuestDetailScreen from "../screens/QuestDetailScreen";
 import FocusScreen from "../screens/FocusScreen";
 import DayDetailScreen from "../screens/DayDetailScreen";
@@ -27,6 +28,7 @@ const ICONS = {
   Path: ["git-branch", "git-branch-outline"],
   Status: ["pulse", "pulse-outline"],
   Player: ["settings", "settings-outline"],
+  Goals: ["flag", "flag-outline"],
 };
 
 function Tabs() {
@@ -48,6 +50,7 @@ function Tabs() {
       <Tab.Screen name="Path" component={RoadmapScreen} />
       <Tab.Screen name="Status" component={StatusScreen} />
       <Tab.Screen name="Player" component={PlayerScreen} />
+      <Tab.Screen name="Goals" component={GoalsScreen} />
     </Tab.Navigator>
   );
 }
