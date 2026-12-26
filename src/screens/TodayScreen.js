@@ -8,6 +8,7 @@ export default function TodayScreen({ navigation }) {
   const {
     tasks, done, day, stats, rank, level, data, today,
     toggleTask, saveNote, recordMissed, todosToday, addTodo, toggleTodo, deleteTodo,
+    missions, claimMission,
   } = useApp();
   const [note, setNote] = useState(data.notes[today] || "");
   const [draft, setDraft] = useState("");
@@ -48,14 +49,9 @@ export default function TodayScreen({ navigation }) {
       tag={`PLAYER: ${(data.playerName || "UNNAMED").toUpperCase()}`}
       right={<RankBadge rank={rank} />}
     >
-      <Panel title={`DAY ${day} / 100`}>
+      <Panel title={`ASCENT DAY ${day}`}>
         <Text style={s.hero}>Become stronger.{"\n"}One day at a time.</Text>
         <Text style={T.muted}>No shortcuts. Keep the promises you make to yourself.</Text>
-        <Meter value={day} max={100} />
-        <Row>
-          <Text style={T.mutedTiny}>JOURNEY TIMELINE</Text>
-          <Text style={T.cyan}>{day}%</Text>
-        </Row>
         <View style={s.stats}>
           <Stat value={`${cleared}/7`} label="CLEARED" />
           <Stat value={`LV ${level}`} label="LEVEL" />
@@ -138,6 +134,32 @@ export default function TodayScreen({ navigation }) {
             ))}
           </View>
         )}
+      </Panel>
+
+      <Panel title="MISSION BOARD">
+        <Text style={T.muted}>Complete missions to earn bonus XP and attribute points. Rewards can only be claimed once per period.</Text>
+        {["daily", "weekly", "monthly"].map((period) => (
+          <View key={period} style={{ marginTop: 14 }}>
+            <Text style={T.tag}>{period.toUpperCase()} MISSIONS</Text>
+            {missions.filter((mission) => mission.period === period).map((mission) => (
+              <View key={mission.id} style={{ paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: C.lineSoft }}>
+                <Text style={T.taskTitle}>{mission.title}</Text>
+                <Text style={[T.muted, { marginTop: 3 }]}>{mission.description}</Text>
+                <Meter value={mission.progress} max={mission.target} color={mission.claimed ? C.green : C.cyan} />
+                <Row style={{ marginTop: 4, marginBottom: 9 }}>
+                  <Text style={T.mutedTiny}>{mission.progress}/{mission.target} COMPLETE</Text>
+                  <Text style={T.gold}>+{mission.rewardXP} XP · +{mission.attributeXP} {mission.attribute}</Text>
+                </Row>
+                <Button
+                  small
+                  active={mission.ready}
+                  label={mission.claimed ? "REWARD CLAIMED" : mission.ready ? "CLAIM REWARD" : "IN PROGRESS"}
+                  onPress={() => mission.ready && claimMission(mission.id)}
+                />
+              </View>
+            ))}
+          </View>
+        ))}
       </Panel>
 
       <Panel title="WARRIOR'S CHRONICLE">
