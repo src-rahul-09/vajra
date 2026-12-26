@@ -9,7 +9,7 @@ import { getMissions, getMissionProgress, missionClaimKey } from "./utils/missio
 import { dayNum, dayTasks, levelFor, newId, rankFor, statsFor, todayKey, todoVisible } from "./utils";
 
 const KEY = "shadow-system-100-v2"; // Preserve the existing save key during migration.
-const STORAGE_SCHEMA_VERSION = 5;
+const STORAGE_SCHEMA_VERSION = 6;
 
 const initial = () => ({
   startDate: todayKey(),
@@ -23,6 +23,7 @@ const initial = () => ({
   unlockedSkills: {},
   creativeProgress: 0,
   goals: [],
+  projects: [],
   roadmap: {},
   reminders: false,
   reminderHour: 19,
@@ -198,6 +199,66 @@ export function AppProvider({ children }) {
     goals: (p.goals || []).filter((goal) => goal.id !== id),
   }));
 
+  const addProject = (title, description = "", goalId = "", dueDate = "") => {
+    const cleanTitle = title.trim();
+    if (!cleanTitle) return false;
+    setData((p) => ({
+      ...p,
+      projects: [{
+        id: newId(),
+        title: cleanTitle,
+        description: description.trim(),
+        goalId: goalId || "",
+        dueDate: dueDate.trim(),
+        status: "active",
+        tasks: [],
+        createdAt: today,
+        completedAt: null,
+      }, ...(p.projects || [])],
+    }));
+    return true;
+  };
+
+  const updateProjectStatus = (id, status) => {
+    if (!["active", "paused", "completed"].includes(status)) return;
+    setData((p) => ({
+      ...p,
+      projects: (p.projects || []).map((project) => project.id !== id ? project : {
+        ...project,
+        status,
+        completedAt: status === "completed" ? today : null,
+      }),
+    }));
+  };
+
+  const addProjectTask = (projectId, title) => {
+    const cleanTitle = title.trim();
+    if (!cleanTitle) return false;
+    setData((p) => ({
+      ...p,
+      projects: (p.projects || []).map((project) => project.id !== projectId ? project : {
+        ...project,
+        tasks: [{ id: newId(), title: cleanTitle, completed: false, createdAt: today }, ...(project.tasks || [])],
+        status: project.status === "completed" ? "active" : project.status,
+        completedAt: null,
+      }),
+    }));
+    return true;
+  };
+
+  const toggleProjectTask = (projectId, taskId) => setData((p) => ({
+    ...p,
+    projects: (p.projects || []).map((project) => project.id !== projectId ? project : {
+      ...project,
+      tasks: (project.tasks || []).map((task) => task.id === taskId ? { ...task, completed: !task.completed } : task),
+    }),
+  }));
+
+  const deleteProject = (id) => setData((p) => ({
+    ...p,
+    projects: (p.projects || []).filter((project) => project.id !== id),
+  }));
+
   const saveNote = useCallback((text) => setData((p) => ({ ...p, notes: { ...p.notes, [today]: text } })), [today]);
 
   const recordMissed = useCallback(
@@ -282,7 +343,7 @@ export function AppProvider({ children }) {
   };
 
   const value = {
-    data, loaded, today, day, tasks, done, stats, rank, level, missions, claimMission, unlockSkill,\n    addGoal, toggleGoal, deleteGoal,
+    data, loaded, today, day, tasks, done, stats, rank, level, missions, claimMission, unlockSkill,\n    addGoal, toggleGoal, deleteGoal,\n    addProject, updateProjectStatus, addProjectTask, toggleProjectTask, deleteProject,
     toggleTask, saveNote, recordMissed, toggleRoadmap, changeWorkoutLevel,
     acceptChallenge, todosToday, addTodo, toggleTodo, deleteTodo,
     setReminders, setReminderHour, resetAll,
