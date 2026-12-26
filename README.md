@@ -47,6 +47,7 @@ The goal is not to turn life into a game. It is to make progress visible, delibe
 - Editable player identity and character progress profile.
 - Dedicated settings screen for workout progression and local daily reminders.
 - Reminder scheduling in 15-minute and one-hour increments.
+- Portable JSON backup export through the device share sheet and validated restore from pasted backup text.
 - Local data and privacy information with a confirmed full-progress reset.
 
 ## Technology
