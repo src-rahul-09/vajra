@@ -375,6 +375,13 @@ export function AppProvider({ children }) {
   );
 
   const toggleRoadmap = (id) => setData((p) => ({ ...p, roadmap: { ...p.roadmap, [id]: !p.roadmap[id] } }));
+  const setPlayerName = (name) => {
+    const clean = String(name || "").trim().slice(0, 32);
+    if (!clean) return false;
+    setData((p) => ({ ...p, playerName: clean }));
+    return true;
+  };
+
   const changeWorkoutLevel = (delta) =>
     setData((p) => ({ ...p, workoutLevel: Math.max(0, Math.min(4, p.workoutLevel + delta)) }));
 
@@ -444,12 +451,18 @@ export function AppProvider({ children }) {
     }
   };
 
-  const setReminderHour = async (hour) => {
-    setData((p) => ({ ...p, reminderHour: hour }));
+  const setReminderTime = async (hour, minute = data.reminderMinute) => {
+    const safeHour = Math.max(0, Math.min(23, Math.floor(Number(hour) || 0)));
+    const safeMinute = Math.max(0, Math.min(59, Math.floor(Number(minute) || 0)));
+    setData((p) => ({ ...p, reminderHour: safeHour, reminderMinute: safeMinute }));
     if (data.reminders) {
-      try { await scheduleDaily(hour, data.reminderMinute); } catch (e) {}
+      try { await scheduleDaily(safeHour, safeMinute); } catch (e) {
+        Alert.alert("Reminder update failed", "Your saved time was changed, but the notification could not be rescheduled.");
+      }
     }
   };
+
+  const setReminderHour = (hour) => setReminderTime(hour, data.reminderMinute);
 
   const resetAll = async () => {
     try { await Notifications.cancelAllScheduledNotificationsAsync(); } catch (e) {}
