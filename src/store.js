@@ -305,7 +305,7 @@ export function AppProvider({ children }) {
     if (!["none", "daily", "weekly"].includes(repeatMode)) return false;
     const priority = ["low", "medium", "high"].includes(options.priority) ? options.priority : "medium";
     const dueDate = typeof options.dueDate === "string" ? options.dueDate.trim() : "";
-    if (dueDate && !/^\\d{4}-\\d{2}-\\d{2}$/.test(dueDate)) return false;
+    if (dueDate && !/^\d{4}-\d{2}-\d{2}$/.test(dueDate)) return false;
     setData((p) => ({
       ...p,
       todos: [{
