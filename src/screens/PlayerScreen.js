@@ -25,6 +25,7 @@ export default function PlayerScreen({ navigation }) {
           value={name}
           onChangeText={setName}
           placeholder="Enter your player name"
+          accessibilityLabel="Player name"
           placeholderTextColor={C.muted}
           maxLength={32}
           returnKeyType="done"
