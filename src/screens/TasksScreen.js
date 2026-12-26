@@ -32,7 +32,7 @@ export default function TasksScreen() {
 
   const create = () => {
     if (!title.trim()) return Alert.alert("Task title required", "Give this task a clear action.");
-    if (dueDate.trim() && !/^\d{4}-\d{2}-\d{2}$/.test(dueDate.trim())) {
+    if (dueDate.trim() && !isValidDateKey(dueDate.trim())) {
       return Alert.alert("Check the date", "Use YYYY-MM-DD or leave the deadline empty.");
     }
     const ok = addTodo(title, repeatMode !== "none", { priority, dueDate, repeatMode });
